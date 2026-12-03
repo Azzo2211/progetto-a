@@ -6,6 +6,8 @@
  * Motore: window.RecoveryEngine (dati in RecoveryData, dimostrazioni in RecoveryDemos).
  * Stato: state.recoveryLab. Globali di app.js: state, saveState, renderDashboard, buildRadarMarkup.
  * Il timer conta sull'ora vera e tiene lo schermo acceso con DefenseAwake (defense/keepawake.js).
+ * Tapis roulant: sessione «Tapis e tutto il corpo», velocità e pendenza di ogni esercizio sul
+ * nastro (entro i limiti del tapis, che si impostano qui), annunciate dal timer a ogni serie.
  */
 (function () {
   "use strict";
@@ -35,7 +37,10 @@
     timer: null,
     player: null,
     playerId: null,
-    playerState: null
+    playerState: null,
+    tmEdit: false,      // modulo del tapis aperto
+    tmLater: false,     // «più tardi» sulla richiesta dei limiti del tapis
+    tmErr: ""
   };
 
   const $ = (id) => document.getElementById(id);
@@ -57,7 +62,8 @@
   ];
   const TIME_HINT = { easy: "Comodo, potevo andare oltre", ok: "Impegnativo ma gestibile", hard: "Al limite, ho tenuto a fatica" };
   const RATE_LABEL = Object.fromEntries(RATE.map((r) => [r.v, r.label]));
-  const KINDS = ["ext", "kick", "legs", "upperA", "upperB", "martial"];
+  const KINDS = ["ext", "kick", "legs", "upperA", "upperB", "tapis", "martial"];
+  const NO_RED = ["legs", "tapis"]; // con il ginocchio rosso non si fanno
   const STRETCH = ["ext", "kick"];
   const GOAL = Object.fromEntries(D.MA_GOALS.map((g) => [g.id, g]));
 
@@ -141,7 +147,7 @@
   /* ------------------------------------------------------------ l'omino */
   const demoCache = new Map();
   // vista di partenza dell'omino: i movimenti di lato si capiscono meglio da davanti
-  const DEMO_VIEW = { "slancio-laterale": "front" };
+  const DEMO_VIEW = { "slancio-laterale": "front", "tm-cammino": "side", "tm-salita": "side", "tm-indietro": "side", "tm-laterale": "side", "tm-zaino": "side", "tm-round": "side", "corsa": "side" };
   function demoOf(e) {
     if (demoCache.has(e.id)) return demoCache.get(e.id);
     let out = null;
@@ -238,6 +244,61 @@
     if (r.bottom < 40 || r.top > window.innerHeight - 40) stage.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
   }
 
+  /* ------------------------------------------------------------ tapis roulant */
+  const span = ([a, b], unit) => { const u = unit === "%" ? "%" : ` ${unit}`; return a === b ? `${dec(a)}${u}` : `${dec(a)}–${dec(b)}${u}`; };
+  // velocità, pendenza e recupero di un esercizio sul nastro, con gli avvisi se il tapis non ci arriva
+  function tmBox(l, e, lv) {
+    const t = E.tmOf(l, e, lv);
+    if (!t) return "";
+    const p = l.prefs.tm;
+    const inc = t.inc[1] === 0 ? "in piano" : span(t.inc, "%");
+    const notes = [];
+    if (t.capKmh) notes.push(`Il tuo tapis arriva a ${dec(p.kmh)} km/h: vai alla massima.`);
+    if (t.capInc) notes.push(`La pendenza del livello supera quella del tuo tapis: usa la massima (${dec(p.inc)}%) e aggiungi 0,5 km/h.`);
+    return `<div class="rc-tmset" role="group" aria-label="Sul tapis">
+        <span><b>Velocità</b>${esc(span(t.kmh, "km/h"))}</span>
+        <span><b>Pendenza</b>${esc(inc)}</span>
+        ${t.rest ? `<span><b>Recupero</b>${esc(`${dec(t.rest.kmh)} km/h, stessa pendenza`)}</span>` : ""}
+      </div>
+      ${notes.length ? `<p class="def-note rc-tmnote">${esc(notes.join(" "))}</p>` : ""}
+      ${p.kmh == null && p.inc == null ? `<p class="def-note rc-tmnote">Non so ancora fin dove arriva il tuo tapis. <button type="button" class="def-ghost rc-small-btn" data-r="tm-edit">Imposta velocità e pendenza massime</button></p>` : ""}`;
+  }
+  // la dose del timer: per ogni serie il compito con velocità e pendenza, nel recupero la camminata
+  function timerDose(l, x) {
+    const t = E.tmOf(l, x.e, x.lv);
+    if (!t) return x.dose;
+    const d = { ...x.dose };
+    const line = E.tmLine(t);
+    d.tasks = Array.isArray(d.tasks) ? d.tasks.map((k) => `${k} · ${span(t.kmh, "km/h")}`) : Array.from({ length: d.sets || 1 }, () => line.charAt(0).toUpperCase() + line.slice(1));
+    const rest = E.tmRestLine(t);
+    if (rest) d.restTask = rest.charAt(0).toUpperCase() + rest.slice(1);
+    return d;
+  }
+  function tmForm(l, inline) {
+    const p = l.prefs.tm;
+    return `<form id="rcTm" class="rc-form rc-tmform${inline ? " inline" : ""}" novalidate>
+        <div class="rc-nums">
+          <label class="rc-num"><span>Velocità massima</span><input type="number" inputmode="decimal" name="kmh" min="${E.TM_LIMITS.kmh[0]}" max="${E.TM_LIMITS.kmh[1]}" step="0.5" value="${p.kmh == null ? "" : p.kmh}" /><em>km/h</em></label>
+          <label class="rc-num"><span>Pendenza massima</span><input type="number" inputmode="decimal" name="inc" min="${E.TM_LIMITS.inc[0]}" max="${E.TM_LIMITS.inc[1]}" step="0.5" value="${p.inc == null ? "" : p.inc}" /><em>%</em></label>
+        </div>
+        <label class="rc-check-line"><input type="checkbox" name="off" ${p.on ? "" : "checked"} /><span>Non ho un tapis roulant: niente sessioni al tapis, la corsa torna nelle gambe</span></label>
+        ${ui.tmErr ? `<p class="rc-error" role="alert">${esc(ui.tmErr)}</p>` : ""}
+        <div class="def-row"><button type="submit" class="def-primary">Salva il tapis</button><button type="button" class="def-ghost" data-r="tm-cancel">${inline ? "Più tardi" : "Annulla"}</button></div>
+      </form>`;
+  }
+  function tmAsk(l) {
+    return `<div class="rc-tmask" role="group" aria-labelledby="rcTmT">
+        <p id="rcTmT"><strong>Il tuo tapis roulant</strong> Scrivi velocità e pendenza massime (le trovi sul display o nel manuale): il piano non ti chiederà mai di più. Se non le sai, lasciale vuote.</p>
+        ${tmForm(l, true)}
+      </div>`;
+  }
+  function tmSummary(l) {
+    const p = l.prefs.tm;
+    if (!p.on) return "Non hai un tapis roulant: niente sessioni al tapis.";
+    const parts = [p.kmh == null ? "velocità massima da impostare" : `fino a ${dec(p.kmh)} km/h`, p.inc == null ? "pendenza massima da impostare" : `pendenza fino al ${dec(p.inc)}%`];
+    return `Tapis roulant: ${parts.join(", ")}.`;
+  }
+
   /* ------------------------------------------------------------ OGGI */
   function alertsHtml(l) {
     const a = E.alerts(l);
@@ -302,8 +363,11 @@
     </svg>`;
   }
 
-  function preview(items) {
-    return `<ol class="ma-preview">${items.map((x) => `<li>${kindTag(x.e)}<strong>${esc(x.e.name)}</strong><em>${esc(doseText(x.dose))}</em></li>`).join("")}</ol>`;
+  function preview(items, l) {
+    return `<ol class="ma-preview">${items.map((x) => {
+      const t = l ? E.tmOf(l, x.e, x.lv) : null;
+      return `<li>${kindTag(x.e)}<strong>${esc(x.e.name)}${t ? `<small class="rc-pv-tm">${esc(E.tmLine(t))}</small>` : ""}</strong><em>${esc(doseText(x.dose))}</em></li>`;
+    }).join("")}</ol>`;
   }
   const withEx = (s) => s.items.map((x) => ({ ...x, e: E.EX.get(x.id) }));
 
@@ -317,8 +381,10 @@
     const ph = D.PHASES[pi.phase - 1];
     const sug = E.suggest(l);
     const sugKind = sug.kind === "rest" ? "ext" : sug.kind;
-    let kind = ui.pick && KINDS.includes(ui.pick) ? ui.pick : sugKind;
-    if (red && kind === "legs") kind = "upperA";
+    const tmOn = E.tmOn(l);
+    const kinds = KINDS.filter((k) => k !== "tapis" || tmOn);
+    let kind = ui.pick && kinds.includes(ui.pick) ? ui.pick : sugKind;
+    if (red && NO_RED.includes(kind)) kind = "upperA";
     const sess = E.buildSession(l, kind);
     const items = withEx(sess);
     const info = D.SESSION_INFO[kind];
@@ -333,12 +399,12 @@
       const per = d.work != null ? d.work : 40;
       return s + (d.sets || 1) * (per * (d.perSide ? 2 : 1) + (d.rest || 0));
     }, 0) / 60));
-    const picker = `<div class="ma-sesspick rc-pick" role="group" aria-label="Allenamento di oggi">${KINDS.map((k) => {
-      const off = red && k === "legs";
+    const picker = `<div class="ma-sesspick rc-pick" role="group" aria-label="Allenamento di oggi" style="--rc-kinds:${kinds.length}">${kinds.map((k) => {
+      const off = red && NO_RED.includes(k);
       const tag = k === sugKind ? (sug.done ? "fatto oggi" : "consigliato") : off ? "non oggi" : `${D.SESSION_INFO[k].minutes} min`;
       return `<button type="button" data-r="pick" data-kind="${k}" aria-pressed="${k === kind}" ${off ? "disabled" : ""}><strong>${esc(D.SESSION_INFO[k].short)}</strong><span>${tag}</span></button>`;
     }).join("")}</div>`;
-    const why = kind === sugKind ? sug.reason : kind === "ext" ? "La routine di estensione: prono appeso, tallone su rialzo e arco corto." : kind === "kick" ? "Allungamenti a ginocchio dritto e slanci lenti: recuperi gli ultimi gradi di estensione e intanto alzi i calci. Meglio a muscoli caldi, dopo l'allenamento." : kind === "martial" ? "Solo il blocco di tecnica marziale della tua fase." : "Scelto da te: va bene, ma tieni le gambe ad almeno un giorno di distanza.";
+    const why = kind === sugKind ? sug.reason : kind === "tapis" ? "Blocchi sul nastro alternati a esercizi accanto al tapis spento: gambe senza impatto, fiato, petto, schiena e addome. Tieni le gambe ad almeno un giorno dalla sessione delle gambe, se puoi." : kind === "ext" ? "La routine di estensione: prono appeso, tallone su rialzo e arco corto." : kind === "kick" ? "Allungamenti a ginocchio dritto e slanci lenti: recuperi gli ultimi gradi di estensione e intanto alzi i calci. Meglio a muscoli caldi, dopo l'allenamento." : kind === "martial" ? "Solo il blocco di tecnica marziale della tua fase." : "Scelto da te: va bene, ma tieni le gambe ad almeno un giorno di distanza.";
     const st = myStyles(l);
     const top = topUnion(st.ids);
     const sg = E.sessionGoals(items).slice(0, 4);
@@ -358,7 +424,9 @@
           ${picker}
           <h3 class="ma-lv-title">${esc(info.label)}${sess.light ? " · versione leggera" : ""}</h3>
           <p>${esc(why)}</p>
-          ${items.length ? preview(items) : `<p class="def-note">Con il ginocchio rosso oggi niente gambe: scegli la parte alta, la tecnica o la routine di estensione.</p>`}
+          ${kind === "tapis" && l.prefs.tm.kmh == null && l.prefs.tm.inc == null && !ui.tmLater ? tmAsk(l) : ""}
+          ${kind === "tapis" ? `<p class="def-note rc-tmsafe">Sul nastro, clip della chiave di sicurezza sempre agganciata; negli esercizi accanto al tapis, motore spento e chiave tolta.</p>` : ""}
+          ${items.length ? preview(items, l) : `<p class="def-note">Con il ginocchio rosso oggi niente gambe: scegli la parte alta, la tecnica o la routine di estensione.</p>`}
           ${maToday}
           <p class="ma-motto">«Ginocchio dritto, gambe forti, tecnica viva.»</p>
         </div>
@@ -417,7 +485,7 @@
         else out.push({ type: "reps", reps: d.reps, set: s, side, task });
         if (si === 0 && sides.length > 1) out.push({ type: "switch", secs: 5, set: s, task });
       });
-      if (s < sets && d.rest) out.push({ type: "rest", secs: d.rest, set: s, task: Array.isArray(d.tasks) ? d.tasks[s] || "" : "" });
+      if (s < sets && d.rest) out.push({ type: "rest", secs: d.rest, set: s, task: Array.isArray(d.tasks) ? d.tasks[s] || "" : "", rtask: d.restTask || "" });
     }
     return out;
   }
@@ -468,7 +536,7 @@
     }
     const task = $("rcTTask");
     if (task) {
-      const text = t.finished ? "" : p.type === "rest" && p.task ? `Prossima serie: ${p.task}` : p.task || "";
+      const text = t.finished ? "" : p.type === "rest" ? [p.rtask, p.task ? `Prossima serie: ${p.task}` : ""].filter(Boolean).join(" · ") : p.task || "";
       if (task.textContent !== text) task.textContent = text;
       task.hidden = !text;
     }
@@ -615,6 +683,7 @@
               <strong>${esc(L.name)}</strong>
               <span class="rc-level-text">${esc(L.text)}${lockWhy ? ` Il livello dopo si apre ${esc(lockWhy)}.` : ""}</span>
             </div>
+            ${tmBox(l, e, x.lv)}
             ${last ? `<p class="ma-last ${last.results[x.id] === "pain" ? "no" : "ok"}">L'ultima volta (${esc(dateShort(last.t))}): ${esc(RATE_LABEL[last.results[x.id]].toLowerCase())}</p>` : ""}
             <p class="ma-goal">${esc(e.goal)}</p>
             ${maBlock(l, e)}
@@ -767,6 +836,8 @@
     if (legs.length) where.push(`gambe, fase ${legs.join("-")}`);
     if (D.SESSIONS.upperA.includes(id)) where.push("parte alta A");
     if (D.SESSIONS.upperB.includes(id)) where.push("parte alta B");
+    const tp = [1, 2, 3, 4].filter((n) => D.SESSIONS.tapis[n].includes(id));
+    if (tp.length) where.push(tp.length === 4 ? "tapis" : `tapis, fase ${tp.join("-")}`);
     const mart = [1, 2, 3, 4].filter((n) => D.SESSIONS.martial[n].includes(id));
     if (mart.length) where.push(`tecnica, fase ${mart.join("-")}`);
     return where;
@@ -800,7 +871,7 @@
         <ul class="def-keys">${e.cues.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
         <div class="ma-errors"><h4 class="ma-sub">Errori tipici</h4><ul>${e.errors.map((y) => `<li><strong>${esc(y.e)}</strong><span>${esc(y.fix)}</span></li>`).join("")}</ul></div>
         <h4 class="ma-sub">Livelli</h4>
-        <ol class="rc-levels">${e.levels.map((L, i) => `<li class="${i === lv && E.configured(l) ? "now" : ""}"><strong>${esc(L.name)}</strong> ${esc(L.text)} <span>${esc(doseText({ ...e.dose, ...(L.dose || {}) }))}${L.phase ? ` · dalla fase ${L.phase}` : ""}${L.minMonths ? ` · dal ${L.minMonths}° mese` : ""}${i === lv && E.configured(l) ? " · il tuo livello" : ""}</span></li>`).join("")}</ol>
+        <ol class="rc-levels">${e.levels.map((L, i) => { const t = E.tmOf(l, e, i); return `<li class="${i === lv && E.configured(l) ? "now" : ""}"><strong>${esc(L.name)}</strong> ${esc(L.text)} <span>${esc(doseText({ ...e.dose, ...(L.dose || {}) }))}${t ? ` · ${esc(E.tmLine(t))}` : ""}${L.phase ? ` · dalla fase ${L.phase}` : ""}${L.minMonths ? ` · dal ${L.minMonths}° mese` : ""}${!E.tmFits(l, L) && E.onTreadmill(l, e) ? " · il tuo tapis non arriva a questa velocità" : ""}${i === lv && E.configured(l) ? " · il tuo livello" : ""}</span></li>`; }).join("")}</ol>
         <div class="ma-success rc-martial"><strong>Cosa ti dà sul tatami</strong><p>${esc(e.martial)}</p></div>
       </article>`;
   }
@@ -814,6 +885,10 @@
         <div class="rc-card-head"><h3>Il tuo intervento</h3><button type="button" class="def-ghost" data-r="setup-edit">Modifica</button></div>
         <p>Gamba ${esc(sideLabel(l))}, intervento del ${esc(dateLong(E.surgeryTime(l)))} (${esc(monthsText(l))}). Innesto: ${esc(g ? g.label.toLowerCase() : "non indicato")}.</p>
         ${g ? `<p class="def-note">${esc(g.tip)}</p>` : ""}
+      </article>
+      <article class="rc-card rc-mine" id="rcTmCard">
+        <div class="rc-card-head"><h3>Il tuo tapis roulant</h3>${ui.tmEdit ? "" : `<button type="button" class="def-ghost" data-r="tm-edit">Modifica</button>`}</div>
+        ${ui.tmEdit ? tmForm(l, false) : `<p>${esc(tmSummary(l))}</p><p class="def-note">Con il tapis la settimana gira così: gambe, parte alta, tapis e tutto il corpo. La corsa a intervalli si fa sul tapis.</p>`}
       </article>` : ""}
       <div class="rc-lessons">${D.LESSONS.map((x) => `
         <article class="rc-card rc-lesson">
@@ -907,7 +982,7 @@
           </article>
         </div>
       </div>
-      ${recent.length ? `<h3 class="def-section-title">Ultimi allenamenti</h3><ol class="ma-preview">${recent.map((s) => `<li><span class="ma-kind k-r-${STRETCH.includes(s.kind) || s.kind === "legs" || s.kind === "martial" ? s.kind : "upper"}">${esc(dateShort(s.t))}</span><strong>${esc(D.SESSION_INFO[s.kind].label)}</strong><em>${s.done}/${s.total} · fase ${s.phase}${s.light ? " · leggera" : ""}${s.knee === 2 ? " · dolore" : s.knee === 1 ? " · fastidio" : ""}</em></li>`).join("")}</ol>` : ""}`;
+      ${recent.length ? `<h3 class="def-section-title">Ultimi allenamenti</h3><ol class="ma-preview">${recent.map((s) => `<li><span class="ma-kind k-r-${STRETCH.includes(s.kind) || ["legs", "martial", "tapis"].includes(s.kind) ? s.kind : "upper"}">${esc(dateShort(s.t))}</span><strong>${esc(D.SESSION_INFO[s.kind].label)}</strong><em>${s.done}/${s.total} · fase ${s.phase}${s.light ? " · leggera" : ""}${s.knee === 2 ? " · dolore" : s.knee === 1 ? " · fastidio" : ""}</em></li>`).join("")}</ol>` : ""}`;
   }
 
   function needSetup() {
@@ -939,7 +1014,7 @@
       <div class="rc-body">${body}</div>`;
     if (running && ui.view === "today" && !ui.finishing) {
       const x = sessionItems(l)[ui.ex];
-      ensureTimer(x.id, x.lv, x.dose);
+      ensureTimer(x.id, x.lv, timerDose(l, x));
       paintTimer();
     }
     mountDemo(box);
@@ -954,6 +1029,8 @@
     ui.view = view;
     ui.testMsg = null;
     ui.setupEdit = false;
+    ui.tmEdit = false;
+    ui.tmErr = "";
     render(true);
   }
 
@@ -994,6 +1071,18 @@
         break;
       }
       case "setup-edit": ui.setupEdit = true; ui.view = "today"; ui.setupErr = ""; render(true); break;
+      case "tm-edit": {
+        // il modulo del tapis sta in «Perché», nella scheda del tuo intervento
+        if (l.current) timerPause();
+        ui.tmEdit = true;
+        ui.tmErr = "";
+        ui.view = "why";
+        render(false);
+        const card = $("rcTmCard");
+        if (card) { card.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }); const f = card.querySelector("input"); if (f) f.focus({ preventScroll: true }); }
+        break;
+      }
+      case "tm-cancel": ui.tmErr = ""; if (ui.tmEdit) { ui.tmEdit = false; render(false); } else { ui.tmLater = true; render(false); announce("Va bene: te lo richiedo la prossima volta"); } break;
       case "setup-cancel": ui.setupEdit = false; ui.setupErr = ""; render(true); break;
       case "start": {
         const s = E.startSession(l, el.dataset.kind);
@@ -1052,7 +1141,7 @@
       case "t-pause": timerPause(); break;
       case "t-skip": if (ui.timer) { ui.timer.left = 0; nextPhase(false); } break;
       case "t-done": nextPhase(true); break;
-      case "t-reset": { if (ui.timer) { clearInterval(ui.timer.tick); if (window.DefenseAwake) DefenseAwake.release(); ui.timer = null; } const x = sessionItems(l)[ui.ex]; ensureTimer(x.id, x.lv, x.dose); paintTimer(); break; }
+      case "t-reset": { if (ui.timer) { clearInterval(ui.timer.tick); if (window.DefenseAwake) DefenseAwake.release(); ui.timer = null; } const x = sessionItems(l)[ui.ex]; ensureTimer(x.id, x.lv, timerDose(l, x)); paintTimer(); break; }
       case "demo-step": if (ui.player) { ui.player.loopStep(Number(el.dataset.step)); ui.player.play(); showDemo(); } break;
       case "demo-frame": if (ui.player) ui.player.showFrame(Number(el.dataset.step), Number(el.dataset.frame)); break;
       case "filter": ui.filter = el.dataset.v; render(false); break;
@@ -1096,6 +1185,20 @@
       save();
       render(true);
       announce("Piano impostato");
+    }
+    if (form.id === "rcTm") {
+      event.preventDefault();
+      const fd = new FormData(form);
+      const res = E.setTreadmill(l, { on: fd.get("off") !== "on", kmh: fd.get("kmh"), inc: fd.get("inc") });
+      if (!res.ok) { ui.tmErr = res.error; render(false); const bad = document.querySelector("#rcTm input"); if (bad) bad.focus({ preventScroll: true }); return; }
+      ui.tmErr = "";
+      ui.tmEdit = false;
+      ui.tmLater = false;
+      if (!l.prefs.tm.on && ui.pick === "tapis") ui.pick = null;
+      save();
+      render(false);
+      announce(l.prefs.tm.on ? "Tapis salvato" : "Niente tapis: sessioni al tapis tolte");
+      return;
     }
     if (form.id === "rcTestForm") {
       event.preventDefault();

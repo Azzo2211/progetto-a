@@ -291,10 +291,11 @@
     return groups;
   }
 
-  // Angoli di un oggetto a scatola (letto, sedia, gradino, muro, tavolo).
+  // Angoli di un oggetto a scatola (letto, sedia, gradino, muro, tavolo, tapis roulant).
+  // rise: la faccia di sopra sale di tanto verso x1 (il nastro del tapis in pendenza).
   const boxCorners = (pp) => {
     const out = [];
-    [pp.x0, pp.x1].forEach((x) => [pp.y0, pp.y1].forEach((y) => [pp.z0, pp.z1].forEach((z) => out.push([x, y, z]))));
+    [pp.x0, pp.x1].forEach((x) => [pp.y0, pp.y1].forEach((y) => [pp.z0, pp.z1].forEach((z) => out.push([x, y === pp.y1 && x === pp.x1 ? y + (pp.rise || 0) : y, z]))));
     return out;
   };
   function propPrims(props, cam) {
@@ -305,13 +306,15 @@
         // Disegnata prima della figura: chi ci sta sopra o davanti resta sempre visibile.
         const C = (x, y, z) => P2(cam, [x, y, z]);
         const { x0, x1, y0, y1, z0, z1 } = pp;
+        const t1 = y1 + (pp.rise || 0); // in pendenza il lato x1 e' piu' alto
         const faces = [];
-        if (cam.toCam[1] > 0) faces.push({ n: "top", pts: [C(x0, y1, z0), C(x1, y1, z0), C(x1, y1, z1), C(x0, y1, z1)] });
-        if (cam.toCam[0] > 0) faces.push({ n: "side", pts: [C(x1, y0, z0), C(x1, y1, z0), C(x1, y1, z1), C(x1, y0, z1)] });
+        if (cam.toCam[1] > 0) faces.push({ n: "top", pts: [C(x0, y1, z0), C(x1, t1, z0), C(x1, t1, z1), C(x0, y1, z1)] });
+        if (cam.toCam[0] > 0) faces.push({ n: "side", pts: [C(x1, y0, z0), C(x1, t1, z0), C(x1, t1, z1), C(x1, y0, z1)] });
         if (cam.toCam[0] < 0) faces.push({ n: "side", pts: [C(x0, y0, z0), C(x0, y1, z0), C(x0, y1, z1), C(x0, y0, z1)] });
-        if (cam.toCam[2] > 0) faces.push({ n: "front", pts: [C(x0, y0, z1), C(x1, y0, z1), C(x1, y1, z1), C(x0, y1, z1)] });
-        if (cam.toCam[2] < 0) faces.push({ n: "front", pts: [C(x0, y0, z0), C(x1, y0, z0), C(x1, y1, z0), C(x0, y1, z0)] });
-        groups.push({ depth: -1000, tone: "prop", role: "prop", items: faces.map((f) => ({ k: "face", pts: f.pts, cls: `mf-box mf-box-${f.n}${pp.glass ? " mf-glass" : ""}` })) });
+        if (cam.toCam[2] > 0) faces.push({ n: "front", pts: [C(x0, y0, z1), C(x1, y0, z1), C(x1, t1, z1), C(x0, y1, z1)] });
+        if (cam.toCam[2] < 0) faces.push({ n: "front", pts: [C(x0, y0, z0), C(x1, y0, z0), C(x1, t1, z0), C(x0, y1, z0)] });
+        const extra = `${pp.glass ? " mf-glass" : ""}${pp.tone ? ` mf-${pp.tone}` : ""}`;
+        groups.push({ depth: -1000, tone: "prop", role: "prop", items: faces.map((f) => ({ k: "face", pts: f.pts, cls: `mf-box mf-box-${f.n}${extra}` })) });
         return;
       }
       if (pp.k === "bag") {

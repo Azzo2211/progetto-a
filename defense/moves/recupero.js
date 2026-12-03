@@ -570,5 +570,198 @@
     mv("rec.skChamber", "Camera: ginocchio dell'operata su, punta tirata", [K(skStand(), 300, 200), K(skFront(1).act("legr"), 1100, 1100), K(skStand(), 900, 300)], { props: WALL_LEFT });
     mv("rec.skFront", "Stendi in 3 secondi, coscia contratta 2 secondi", [K(skStand(), 300, 150), K(skFront(1).act("legr"), 900, 300), K(skFront(2).act("legr"), 2600, 1800), K(skFront(1).act("legr"), 1600, 200), K(skStand(), 800, 300)], { props: WALL_LEFT });
     mv("rec.skSide", "Laterale: camera di lato, il tallone spinge in fuori", [K(skSide(0), 300, 200), K(skSide(1).act("legr"), 900, 300), K(skSide(2).act("legr"), 2600, 1600), K(skSide(1).act("legr"), 1500, 200), K(skSide(0), 800, 300)], { props: CHAIR_BACK });
+
+    /* ---------------- TAPIS ROULANT */
+    // Tapis lungo x con la console davanti (+x): nastro alto 20 cm, pedane ai lati, corrimano.
+    // rise = quanto sale il davanti del nastro (0,18 m su 1,63 m: circa l'11% di pendenza).
+    const TX0 = -0.85;
+    const TX1 = 0.78;
+    const BH = 0.2;
+    const UP = 0.18;
+    const UPDEG = (Math.atan2(UP, TX1 - TX0) * 180) / Math.PI;
+    const treadmill = (rise = 0) => {
+      const ry = rise * 0.6;
+      return [
+        box(0.9, 0.95, 0.25, 1.22 + ry, 0.33, 0.38), // montante lontano
+        box(0.08, 0.95, 1.12 + ry, 1.16 + ry, 0.34, 0.38), // corrimano lontano
+        box(TX0, TX1, 0, BH + 0.01, 0.25, 0.37, { rise }), // pedana lontana
+        box(TX0, TX1, 0, BH, -0.25, 0.25, { rise, tone: "belt" }), // nastro
+        box(TX1, 1.0, 0, 0.3 + rise, -0.37, 0.37), // cofano del motore
+        box(TX0, TX1, 0, BH + 0.01, -0.37, -0.25, { rise }), // pedana vicina
+        box(0.9, 0.95, 0.25, 1.22 + ry, -0.38, -0.33), // montante vicino
+        box(0.08, 0.95, 1.12 + ry, 1.16 + ry, -0.38, -0.34), // corrimano vicino
+        box(0.86, 1.0, 1.16 + ry, 1.32 + ry, -0.42, 0.42) // console
+      ];
+    };
+    const TM_FLAT = treadmill(0);
+    const TM_UP = treadmill(UP);
+    // Tapis di traverso davanti alla figura (spento), per piegamenti e plank: la pedana vicina parte da x0.
+    const tmAcross = (x0) => [
+      box(x0 + 0.62, x0 + 0.74, 0, BH + 0.01, -0.6, 0.78), // pedana lontana
+      box(x0 + 0.12, x0 + 0.62, 0, BH, -0.6, 0.78, { tone: "belt" }), // nastro
+      box(x0, x0 + 0.74, 0, 0.3, 0.78, 1.0, { noFrame: true }), // cofano
+      box(x0, x0 + 0.12, 0, BH + 0.01, -0.6, 0.78), // pedana vicina
+      box(x0 + 0.69, x0 + 0.74, 0.3, 1.22, 0.9, 0.95, { noFrame: true }),
+      box(x0 + 0.7, x0 + 0.74, 1.12, 1.16, 0.08, 0.95, { noFrame: true }),
+      box(x0, x0 + 0.05, 0.3, 1.22, 0.9, 0.95, { noFrame: true }),
+      box(x0, x0 + 0.04, 1.12, 1.16, 0.08, 0.95, { noFrame: true }), // corrimano vicino
+      box(x0 - 0.04, x0 + 0.78, 1.16, 1.32, 0.86, 1.0, { noFrame: true }) // console
+    ];
+    const TP_X = 0.24;
+    const TM_ACROSS = tmAcross(TP_X);
+    const deckY = (x, rise) => BH + rise * Math.max(0, Math.min(1, (x - TX0) / (TX1 - TX0)));
+    // porta una posa da terra al nastro (o sulle pedane, 1 cm piu' su): ogni piede alla sua altezza
+    const onDeck = (b, rise = 0, plat = false) => {
+      const extra = plat ? 0.01 : 0;
+      b.sink(-(deckY(b.p.pel[0], rise) + extra));
+      ["l", "r"].forEach((s) => {
+        const f = b.p.foot[s];
+        b.p.foot[s] = [f[0], f[1] + deckY(f[0], rise) + extra, f[2]];
+        if (rise) b.p.footPitch[s] = (b.p.footPitch[s] || 0) - UPDEG;
+      });
+      return b;
+    };
+    const rails = (b, rise = 0) => b.hand("l", [0.2, 1.15 + rise * 0.6, -0.34], "open").hand("r", [0.2, 1.15 + rise * 0.6, 0.34], "open").elbow("l", [0, -1, -0.4]).elbow("r", [0, -1, 0.4]);
+    // in piedi sulle due pedane, a cavallo del nastro
+    const onPlatforms = (rise = 0) => {
+      const b = st();
+      b.set("pel", [0.02, 0.92, 0]).set("chest", [0.04, 1.42, 0]).set("head", [0.05, 1.62, 0]);
+      b.foot("l", 0.02, -0.31, 0, 0).foot("r", 0.02, 0.31, 0, 0).knee("l", [1, 0, -0.3]).knee("r", [1, 0, 0.3]);
+      return rails(onDeck(b, rise, true), rise);
+    };
+    // un piede sul nastro, l'altro ancora sulla pedana
+    const halfOn = (rise = 0) => {
+      const b = st();
+      b.set("pel", [0.02, 0.93, -0.04]).set("chest", [0.04, 1.43, -0.02]).set("head", [0.05, 1.63, -0.02]);
+      b.foot("l", 0.02, -0.31, 0, 0).foot("r", 0.02, 0.11, -6, 0).knee("l", [1, 0, -0.3]).knee("r", [1, 0, 0]);
+      return rails(onDeck(b, rise, true), rise);
+    };
+    // camminata sul nastro: ph 0 = sinistra avanti, 1 = destra avanti; step = lunghezza del mezzo passo
+    const beltWalk = (ph, rise = 0, step = 0.12) => {
+      const b = st();
+      if (ph === 0) b.foot("l", step, -0.1, 5, 0).foot("r", -step, 0.1, -5, 25).handW("l", -0.08, 0.88, -0.25).handW("r", 0.12, 0.9, 0.25);
+      else b.foot("l", -step, -0.1, 5, 25).foot("r", step, 0.1, -5, 0).handW("l", 0.12, 0.9, -0.25).handW("r", -0.08, 0.88, 0.25);
+      // in salita il busto va appena avanti e le braccia con lui
+      if (rise) { b.lean(0.05); ["l", "r"].forEach((k) => { b.p.hand[k] = [b.p.hand[k][0] + 0.05, b.p.hand[k][1], b.p.hand[k][2]]; }); }
+      return onDeck(b, rise);
+    };
+    const railWalk = (ph) => rails(beltWalk(ph, 0, 0.1));
+    // il tallone tocca con il ginocchio dritto, l'altro piede spinge sulla punta
+    const heelStrike = (side) => {
+      const o = side === "r" ? "l" : "r";
+      const zs = side === "r" ? 1 : -1;
+      const b = st();
+      b.set("pel", [0.02, 0.93, 0]).set("chest", [0.04, 1.43, 0]).set("head", [0.05, 1.63, 0]);
+      b.footAt(side, [0.24, 0.09, 0.1 * zs], 0, -14).knee(side, [1, 0.6, 0]);
+      b.foot(o, -0.16, -0.1 * zs, 0, 32).knee(o, [1, 0, 0]);
+      b.handW(side, -0.1, 0.9, 0.25 * zs).handW(o, 0.14, 0.92, -0.25 * zs);
+      return onDeck(b, 0);
+    };
+    // corsa sul nastro: "side" = la gamba avanti in volo
+    const beltRun = (side) => {
+      const o = side === "l" ? "r" : "l";
+      const zs = side === "l" ? -1 : 1;
+      const b = st().sink(-0.02);
+      b.footAt(side, [0.12, 0.34, 0.1 * zs], 0, 30).knee(side, [1, 0.3, 0]);
+      b.foot(o, -0.06, -0.1 * zs, 0, 25);
+      b.lean(0.04);
+      b.handRel(side, -0.1, -0.25, 0.22 * zs, "fist").handRel(o, 0.25, -0.2, -0.2 * zs, "fist").elbow("l", [0, -1, 0]).elbow("r", [0, -1, 0]);
+      return onDeck(b, 0);
+    };
+    // all'indietro (girato verso il fondo): le mani tengono i corrimano dietro, ai fianchi
+    const railsBehind = (b) => b.hand("l", [0.16, 1.15, 0.34], "open").hand("r", [0.16, 1.15, -0.34], "open").elbow("l", [0.5, -1, 0.4]).elbow("r", [0.5, -1, -0.4]);
+    const backWalk = (ph) => {
+      const b = st();
+      // nel verso della figura: il piede che va dietro tocca con la punta
+      if (ph === 0) b.foot("l", 0.12, -0.1, 0, 0).foot("r", -0.16, 0.1, 0, 30);
+      else b.foot("l", -0.16, -0.1, 0, 30).foot("r", 0.12, 0.1, 0, 0);
+      b.lean(0.03);
+      b.spin(180);
+      return railsBehind(onDeck(b, 0));
+    };
+    const backPush = () => {
+      const b = st();
+      b.set("pel", [0.02, 0.92, 0]).set("chest", [0.07, 1.41, 0]).set("head", [0.1, 1.6, 0]);
+      b.foot("l", 0.06, -0.1, 0, 0).footAt("r", [-0.38, ankleY(40), 0.1], 0, 40).knee("r", [-0.2, -1, 0]);
+      b.spin(180);
+      return railsBehind(onDeck(b, 0));
+    };
+    const backPlatforms = () => {
+      const b = st();
+      b.set("pel", [0.02, 0.92, 0]).set("chest", [0.04, 1.42, 0]).set("head", [0.05, 1.62, 0]);
+      b.foot("l", 0.02, -0.31, 0, 0).foot("r", 0.02, 0.31, 0, 0).knee("l", [1, 0, -0.3]).knee("r", [1, 0, 0.3]);
+      b.spin(180);
+      return railsBehind(onDeck(b, 0, true));
+    };
+    // di fianco sul nastro: guarda verso il corrimano vicino (-z), la console e' alla sua destra
+    const sideStep = (wide, low = 0, far = false) => {
+      const b = st();
+      b.set("pel", [0, 0.93 - low, 0]).set("chest", [0.02, 1.43 - low, 0]).set("head", [0.03, 1.63 - low, 0]);
+      if (wide) b.foot("l", 0, -0.27, 0, 0).foot("r", 0, 0.24, 0, 0); else b.foot("l", 0, -0.1, 0, 0).foot("r", 0, 0.12, 0, 0);
+      b.knee("l", [1, 0, -0.2]).knee("r", [1, 0, 0.2]);
+      b.spin(far ? -90 : 90).move(0, far ? 0.08 : -0.08);
+      onDeck(b, 0);
+      const z = far ? 0.34 : -0.34;
+      const sx = far ? -1 : 1;
+      return b.hand("l", [-0.14 * sx, 1.15, z], "open").hand("r", [0.14 * sx, 1.15, z], "open").elbow("l", [-0.3 * sx, -1, 0]).elbow("r", [0.3 * sx, -1, 0]);
+    };
+    // zaino: le mani tengono gli spallacci davanti al petto
+    const straps = (b) => b.handRel("l", 0.12, 0.02, -0.12, "fist").handRel("r", 0.12, 0.02, 0.12, "fist").elbow("l", [0, -1, -0.3]).elbow("r", [0, -1, 0.3]);
+    const ruckWalk = (ph) => straps(beltWalk(ph, UP, 0.1).lean(0.02));
+    const ruckPlat = () => straps(onPlatforms(UP));
+    const ruckHalf = () => straps(halfOn(UP));
+
+    mv("rec.tmOn", "Clip agganciata, piedi sulle pedane, mani ai corrimano", [K(onPlatforms(), 400, 1300)], { props: TM_FLAT });
+    mv("rec.tmStepOn", "Nastro lento: scendi sul nastro tenendo i corrimano", [K(onPlatforms(), 300, 200), K(halfOn().act("legr"), 600, 200), K(rails(beltWalk(0, 0, 0.02)).act("legl"), 600, 300)], { props: TM_FLAT });
+    mv("rec.tmRailWalk", "Cammini tenendo i corrimano, passo lento", [K(railWalk(0).act("legl", "legr"), 450, 80), K(railWalk(1).act("legl", "legr"), 450, 80), K(railWalk(0), 450, 80), K(railWalk(1), 450, 150)], { props: TM_FLAT });
+    mv("rec.tmHeel", "Il tallone tocca con il ginocchio dritto, poi spingi", [K(heelStrike("r").act("legr"), 420, 300), K(heelStrike("l").act("legl"), 420, 300)], { props: TM_FLAT });
+    mv("rec.tmStepOff", "Rallenta, piedi sulle pedane, ferma il nastro", [K(rails(beltWalk(0, 0, 0.02)), 400, 200), K(halfOn().act("legr"), 600, 200), K(onPlatforms().act("legl"), 600, 600)], { props: TM_FLAT });
+    mv("rec.tmWalk", "Camminata sul nastro, braccia che oscillano", [K(beltWalk(0).act("legl", "legr"), 360, 50), K(beltWalk(1).act("legl", "legr"), 360, 50), K(beltWalk(0), 360, 50), K(beltWalk(1), 360, 100)], { props: TM_FLAT });
+    mv("rec.tmRun", "Corsa leggera sul nastro, passi corti", [K(beltRun("l").act("legl"), 230, 30), K(beltRun("r").act("legr"), 230, 30), K(beltRun("l").act("legl"), 230, 30), K(beltRun("r").act("legr"), 230, 80)], { props: TM_FLAT });
+    mv("rec.tmBackSet", "Girato verso il fondo, mani ai corrimano", [K(backPlatforms(), 400, 1300)], { props: TM_FLAT });
+    mv("rec.tmBack", "All'indietro a passi corti: il piede dietro tocca con la punta", [K(backWalk(0).act("legr"), 520, 120), K(backWalk(1).act("legl"), 520, 120), K(backWalk(0).act("legr"), 520, 120), K(backWalk(1).act("legl"), 520, 200)], { props: TM_FLAT });
+    mv("rec.tmBackPush", "Spingi stendendo del tutto il ginocchio dietro", [K(backWalk(1), 300, 150), K(backPush().act("legr"), 800, 900), K(backWalk(1), 600, 200)], { props: TM_FLAT });
+    mv("rec.tmBackOff", "Torna sulle pedane e girati tenendo i corrimano", [K(backWalk(0), 300, 200), K(backPlatforms().act("legl", "legr"), 700, 300), K(onPlatforms(), 900, 500)], { props: TM_FLAT });
+    mv("rec.tmSideSet", "Di fianco sul nastro, mani sul corrimano davanti", [K(sideStep(false), 400, 1300)], { props: TM_FLAT });
+    mv("rec.tmSideReady", "Ginocchia morbide, bacino un po' basso", [K(sideStep(false), 300, 200), K(sideStep(false, 0.06).act("legl", "legr"), 600, 900)], { props: TM_FLAT });
+    mv("rec.tmSide", "Si apre un piede, l'altro lo raggiunge: mai incrociati", [K(sideStep(false, 0.06), 300, 100), K(sideStep(true, 0.08).act("legl", "legr"), 420, 120), K(sideStep(false, 0.06).act("legl", "legr"), 420, 120), K(sideStep(true, 0.08).act("legl", "legr"), 420, 120), K(sideStep(false, 0.06), 420, 200)], { props: TM_FLAT });
+    mv("rec.tmSideSwitch", "Velocità minima, girati tenendo il corrimano", [K(sideStep(false), 300, 200), K(rails(beltWalk(0, 0, 0.02)), 800, 200), K(sideStep(false, 0, true), 800, 600)], { props: TM_FLAT });
+    mv("rec.upOn", "In piedi sulle pedane, il nastro sale verso la console", [K(onPlatforms(UP), 400, 1300)], { props: TM_UP });
+    mv("rec.upWalk", "In salita a braccia libere, busto appena avanti", [K(beltWalk(0, UP).act("legl", "legr"), 420, 60), K(beltWalk(1, UP).act("legl", "legr"), 420, 60), K(beltWalk(0, UP), 420, 60), K(beltWalk(1, UP), 420, 120)], { props: TM_UP });
+    mv("rec.upSlow", "Passo corto e lento per finire", [K(beltWalk(0, UP, 0.07), 560, 120), K(beltWalk(1, UP, 0.07), 560, 120), K(beltWalk(0, UP, 0.07), 560, 120), K(beltWalk(1, UP, 0.07), 560, 200)], { props: TM_UP });
+    mv("rec.ruckSet", "Zaino stretto, mani agli spallacci", [K(ruckPlat(), 400, 1300)], { props: TM_UP });
+    mv("rec.ruckWalk", "In salita con lo zaino: busto lungo, passi corti", [K(ruckWalk(0).act("legl", "legr"), 440, 60), K(ruckWalk(1).act("legl", "legr"), 440, 60), K(ruckWalk(0), 440, 60), K(ruckWalk(1), 440, 120)], { props: TM_UP });
+    mv("rec.ruckOff", "Lento, poi sulle pedane e nastro fermo", [K(ruckWalk(0), 400, 200), K(ruckHalf().act("legr"), 700, 200), K(ruckPlat().act("legl"), 700, 600)], { props: TM_UP });
+
+    // accanto al tapis spento (di traverso): spinta per provarlo, piegamenti e plank con le mani sulla pedana
+    const tpStand = (push) => {
+      const b = standAt(-0.14).move(0, 0.5);
+      if (push) b.lean(0.06);
+      return b.hand("l", [TP_X + 0.02, 1.15, 0.3], "open").hand("r", [TP_X + 0.02, 1.15, 0.7], "open").elbow("l", [0, -1, -0.5]).elbow("r", [0, -1, 0.5]);
+    };
+    const HY = BH + 0.035; // le mani sulla pedana
+    const tpPush = (down) => {
+      const b = st();
+      if (down) b.set("pel", [-0.33, 0.25, 0]).set("chest", [0.15, 0.36, 0]).set("head", [0.36, 0.41, 0]);
+      else b.set("pel", [-0.34, 0.44, 0]).set("chest", [0.13, 0.62, 0]).set("head", [0.34, 0.7, 0]);
+      b.set("hipYaw", 0).set("chestYaw", 0);
+      b.footAt("l", [-1.12, ankleY(62), -0.1], 0, 62).footAt("r", [-1.12, ankleY(62), 0.1], 0, 62).knee("l", [0, -1, 0]).knee("r", [0, -1, 0]);
+      b.hand("l", [TP_X + 0.06, HY, -0.2], "open").hand("r", [TP_X + 0.06, HY, 0.2], "open");
+      if (down) b.elbow("l", [-1, 0.4, -0.8]).elbow("r", [-1, 0.4, 0.8]); else b.elbow("l", [-1, 0, -0.3]).elbow("r", [-1, 0, 0.3]);
+      return b;
+    };
+    const tpPike = () => {
+      const b = st();
+      b.set("pel", [-0.3, 0.75, 0]).set("chest", [0.05, 0.42, 0]).set("head", [0.2, 0.33, 0]).set("hipYaw", 0).set("chestYaw", 0);
+      b.footAt("l", [-0.75, ankleY(20), -0.1], 0, 20).footAt("r", [-0.75, ankleY(20), 0.1], 0, 20).knee("l", [0, -1, 0]).knee("r", [0, -1, 0]);
+      b.hand("l", [TP_X + 0.06, HY, -0.2], "open").hand("r", [TP_X + 0.06, HY, 0.2], "open").elbow("l", [-1, 0, -0.3]).elbow("r", [-1, 0, 0.3]);
+      return b;
+    };
+    mv("rec.tpCheck", "Tapis spento e chiave tolta: spingilo, non deve muoversi", [K(tpStand(false), 400, 300), K(tpStand(true).act("arml", "armr"), 500, 800), K(tpStand(false), 500, 300)], { props: TM_ACROSS });
+    mv("rec.tpPushSet", "Mani sulla pedana, corpo dritto dalla testa ai talloni", [K(tpPush(false), 400, 1300)], { props: TM_ACROSS });
+    mv("rec.tpPush", "Scendi in 2 secondi, gomiti a 45 gradi, poi spingi via", [K(tpPush(false), 300, 150), K(tpPush(true).act("arml", "armr"), 1100, 250), K(tpPush(false).act("arml", "armr"), 800, 350)], { props: TM_ACROSS });
+    mv("rec.tpPlankSet", "Tapis spento, mani sulla pedana, braccia tese", [K(tpPush(false), 400, 1300)], { props: TM_ACROSS });
+    mv("rec.tpPlank", "Tieni: glutei e pancia stretti, ginocchia tese", [K(tpPush(false).act("torso"), 400, 2600)], { props: TM_ACROSS });
+    mv("rec.tpPlankOut", "Per uscire bacino in alto, poi torna in piedi", [K(tpPush(false), 300, 200), K(tpPike().act("torso"), 800, 500), K(standAt(-0.45), 900, 500)], { props: TM_ACROSS });
   });
 })(typeof window !== "undefined" ? window : globalThis);

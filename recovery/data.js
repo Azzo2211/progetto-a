@@ -12,6 +12,12 @@
  * Ogni esercizio: obiettivo, descrizione, passi, punti chiave, errori con correzione, dose,
  * sicurezza, livelli (dal piu' facile; un livello puo' chiedere una fase o un mese minimo) e cosa
  * da' alle arti marziali. Schema controllato da tests/recovery.test.js.
+ *
+ * Tapis roulant (area "tapis"): camminata, salita, all'indietro, di lato, con lo zaino, round,
+ * piegamenti e plank al tapis spento; la corsa a intervalli ha velocita' e pendenza per livello.
+ * Fonti: Lange 1996 (salita), Cipriani 1995 e Roos 2012 (all'indietro), Gottschall e Kram 2005
+ * (salita e discesa), Jones e Doust 1996 (1%), Rambaud 2018 (ritorno alla corsa), Vasconcelos 2020
+ * (intervalli negli sport da combattimento), OMS 2020 (Bull).
  */
 (function (root, factory) {
   const api = factory();
@@ -24,6 +30,7 @@
     { id: "ext", label: "Estensione" },
     { id: "kick", label: "Flessibilità" },
     { id: "legs", label: "Gambe" },
+    { id: "tapis", label: "Tapis roulant" },
     { id: "upper", label: "Parte alta" },
     { id: "core", label: "Tronco" },
     { id: "martial", label: "Tecnica marziale" }
@@ -877,32 +884,33 @@
       martial: "Atterrare dopo un salto, una schivata o un calcio senza che il ginocchio crolli: è la protezione migliore del legamento nuovo."
     },
     {
-      id: "corsa", area: "legs", name: "Corsa a intervalli", impact: true,
+      id: "corsa", area: "legs", name: "Corsa a intervalli", impact: true, belt: true,
       goal: "Tornare a correre in linea retta, con progressione e senza gonfiore.",
-      how: "Alterni corsa leggera e camminata su terreno piano. Sali di livello solo se il giorno dopo il ginocchio è come prima.",
+      how: "Sul tapis roulant (o su terreno piano) alterni corsa leggera e camminata. Il nastro tiene la velocità costante e l'1% di pendenza rende la corsa simile a quella all'aperto. Sali di livello solo se il giorno dopo il ginocchio è come prima.",
       steps: [
-        "5 minuti di camminata veloce per scaldarti.",
-        "Corsa leggera (riesci a parlare) per il tempo del livello, poi camminata per il recupero.",
+        "5 minuti di camminata veloce, pendenza 1%, per scaldarti.",
+        "Corsa leggera (riesci a parlare) per il tempo del livello, poi camminata per il recupero: cambi velocità con i tasti, restando sul nastro.",
         "Passi corti e frequenti, piede che appoggia sotto il bacino e non davanti.",
-        "Il giorno dopo controlla gonfiore ed estensione prima di salire di livello."
+        "Alla fine 3 minuti di camminata lenta. Il giorno dopo controlla gonfiore ed estensione prima di salire di livello."
       ],
       cues: [
-        "Terreno piano e regolare: niente discese ripide e niente cambi di direzione.",
+        "In piano o in leggera salita: mai in discesa e niente cambi di direzione.",
         "Passo corto e frequente.",
-        "Ritmo da conversazione."
+        "Ritmo da conversazione: di solito 7–9 km/h, ma decide il fiato."
       ],
       errors: [
         { e: "Correre zoppicando", fix: "Se il passo non è simmetrico, torna alla camminata e al livello prima." },
-        { e: "Saltare i livelli", fix: "Un livello alla volta, con almeno un giorno di riposo tra due corse." }
+        { e: "Saltare i livelli", fix: "Un livello alla volta, con almeno un giorno di riposo tra due corse." },
+        { e: "Salire sul nastro già veloce", fix: "Resta sul nastro e cambia velocità un tasto alla volta: il tapis accelera da solo in pochi secondi." }
       ],
       dose: { sets: 8, work: 60, rest: 60 },
-      safety: "Le linee guida MOON fanno iniziare la corsa in linea retta quando cammini e saltelli senza dolore né gonfiore. Mai prima del terzo mese.",
+      safety: "Le linee guida MOON fanno iniziare la corsa in linea retta quando cammini e saltelli senza dolore né gonfiore. Mai prima del terzo mese. Sul tapis, clip della chiave di sicurezza sempre agganciata.",
       levels: [
-        { name: "1 corsa, 1 cammino", text: "8 volte 1 minuto di corsa e 1 di camminata." },
-        { name: "2 corsa, 1 cammino", text: "6 volte.", dose: { sets: 6, work: 120, rest: 60 } },
-        { name: "4 corsa, 1 cammino", text: "4 volte.", dose: { sets: 4, work: 240, rest: 60 } },
-        { name: "10 minuti continui", text: "2 volte 10 minuti con 2 minuti di camminata.", dose: { sets: 2, work: 600, rest: 120 } },
-        { name: "20 minuti continui", text: "Un unico blocco.", dose: { sets: 1, work: 1200 } }
+        { name: "1 corsa, 1 cammino", text: "8 volte 1 minuto di corsa e 1 di camminata.", tm: { kmh: [7, 8.5], inc: 1, rest: { kmh: 5 } } },
+        { name: "2 corsa, 1 cammino", text: "6 volte.", dose: { sets: 6, work: 120, rest: 60 }, tm: { kmh: [7, 8.5], inc: 1, rest: { kmh: 5 } } },
+        { name: "4 corsa, 1 cammino", text: "4 volte.", dose: { sets: 4, work: 240, rest: 60 }, tm: { kmh: [7, 8.5], inc: 1, rest: { kmh: 5 } } },
+        { name: "10 minuti continui", text: "2 volte 10 minuti con 2 minuti di camminata.", dose: { sets: 2, work: 600, rest: 120 }, tm: { kmh: [7.5, 9], inc: 1, rest: { kmh: 5 } } },
+        { name: "20 minuti continui", text: "Un unico blocco.", dose: { sets: 1, work: 1200 }, tm: { kmh: [7.5, 9.5], inc: 1 } }
       ],
       martial: "Il fiato dei round si costruisce qui: chi corre 20 minuti tranquillo regge i round di allenamento."
     },
@@ -962,6 +970,246 @@
         { name: "Tre salti e fermo", text: "Tre salti in avanti e atterraggio fermo per 2 secondi.", dose: { sets: 3, reps: 4, rest: 75, perSide: true } }
       ],
       martial: "Saltelli su una gamba vogliono dire calci in serie e spostamenti esplosivi senza paura."
+    },
+
+    /* ------------------------------------------------------------------ TAPIS ROULANT
+     * belt: si fa sul nastro in movimento. tm (per livello): velocità in km/h e pendenza in %
+     * (numero o [da, a]); rest = velocità del recupero, stessa pendenza. Un livello con
+     * impact: true si salta il giorno giallo (si resta al livello in camminata).
+     */
+    {
+      id: "tm-cammino", area: "tapis", name: "Camminata di rieducazione", belt: true,
+      goal: "Rifare il passo giusto: tallone che tocca con il ginocchio dritto e passi uguali sulle due gambe, senza zoppicare.",
+      how: "Sul tapis in piano, a velocità costante, pensi a un dettaglio del passo alla volta. Il nastro tiene il ritmo e ti fa sentire subito se una gamba fa il passo più corto.",
+      steps: [
+        "Aggancia la clip della chiave di sicurezza alla maglia, piedi sulle pedane laterali, avvia il nastro alla velocità minima.",
+        "Scendi sul nastro tenendo i corrimano, poi porta velocità e pendenza a quelle del livello.",
+        "A ogni passo dell'operata il tallone tocca con il ginocchio dritto, poi rotoli sulla pianta e spingi via con la punta.",
+        "Per finire abbassa la velocità, metti i piedi sulle pedane e ferma il nastro."
+      ],
+      cues: [
+        "Passi lunghi uguali: conta «uno-due» a voce, i due tempi devono durare lo stesso.",
+        "Sguardo avanti e non ai piedi: busto alto, braccia che oscillano.",
+        "Mani sui corrimano solo al primo livello: appoggiarsi cambia il passo."
+      ],
+      errors: [
+        { e: "Ginocchio dell'operata sempre un po' piegato", fix: "Rallenta di 0,5 km/h e pensa «tallone, ginocchio dritto» per un minuto intero." },
+        { e: "Passo corto con l'operata", fix: "Allunga di poco il passo dell'operata finché il ritmo «uno-due» torna regolare." },
+        { e: "Mani strette ai corrimano", fix: "Appoggia solo le dita, poi lascia: dal livello 2 si cammina a braccia libere." }
+      ],
+      dose: { sets: 1, work: 600 },
+      safety: "Clip agganciata ogni volta che il nastro si muove: se cadi o resti indietro, la chiave si stacca e il nastro si ferma. Mai salire o scendere con il nastro veloce.",
+      levels: [
+        { name: "Lenta, con le mani", text: "Mani appoggiate ai corrimano, passo lento e pulito.", dose: { sets: 1, work: 480 }, tm: { kmh: [2.5, 3.5], inc: 1 } },
+        { name: "Braccia libere", text: "Senza corrimano, ritmo tranquillo.", tm: { kmh: [3.5, 4.5], inc: 1 } },
+        { name: "Passo svelto", text: "Come quando hai fretta, sempre con il ginocchio dritto all'appoggio.", dose: { sets: 1, work: 720 }, tm: { kmh: [4.5, 5.5], inc: 1 } },
+        { name: "Passo veloce e lungo", text: "Il passo più veloce che resta una camminata.", dose: { sets: 1, work: 900 }, tm: { kmh: [5.5, 6.2], inc: 1 } }
+      ],
+      martial: "Il passo pulito è la base di ogni spostamento in guardia: chi zoppica anche poco perde equilibrio e forza nei colpi."
+    },
+    {
+      id: "tm-salita", area: "tapis", name: "Camminata in salita", belt: true,
+      goal: "Rinforzare quadricipite, femorali e glutei camminando: in salita le cosce lavorano molto di più, senza salti né colpi sul ginocchio.",
+      how: "Cammini con il tapis in pendenza e senza tenerti. Nello studio di Lange (1996), salendo con la pendenza fino al 24% il lavoro del vasto mediale è più che raddoppiato e quello dei femorali è cresciuto di circa la metà; per il ginocchio gli autori consigliavano poco più del 12%.",
+      steps: [
+        "Clip agganciata, sali come sempre: velocità minima e nastro in piano.",
+        "Alza la pendenza un poco alla volta fino a quella del livello, poi regola la velocità.",
+        "Busto alto e appena inclinato in avanti, passi corti, tutto il piede che appoggia e spinge.",
+        "Negli ultimi 2 minuti riporta la pendenza a zero e rallenta, poi scendi a nastro fermo."
+      ],
+      cues: [
+        "Mani lontane dai corrimano: tenendoti, le gambe lavorano la metà.",
+        "Spingi il nastro con il tallone e stendi l'anca dietro.",
+        "Fiato da frasi brevi: riesci a parlare, non a cantare."
+      ],
+      errors: [
+        { e: "Aggrappato ai corrimano con il busto indietro", fix: "Abbassa pendenza o velocità finché cammini a braccia libere." },
+        { e: "Dolore davanti al ginocchio", fix: "Pendenza più bassa e passi più corti per una settimana; se resta, torna in piano." }
+      ],
+      dose: { sets: 1, work: 720 },
+      safety: "Mai in discesa (pendenza negativa, se il tuo tapis ce l'ha): in discesa l'impatto e la frenata sul ginocchio crescono molto (Gottschall e Kram 2005).",
+      levels: [
+        { name: "Salita dolce", text: "Pendenza 4%, ritmo comodo.", dose: { sets: 1, work: 600 }, tm: { kmh: [3.5, 4.5], inc: 4 } },
+        { name: "Salita media", text: "Pendenza 8%.", tm: { kmh: [3.5, 4.5], inc: 8 } },
+        { name: "Salita del 12%", text: "La pendenza dello studio di Lange: quadricipite e femorali al lavoro.", dose: { sets: 1, work: 900 }, tm: { kmh: [3.2, 4.2], inc: 12 }, phase: 2 },
+        { name: "Salita ripida", text: "Pendenza 15%, passo corto e spinto.", dose: { sets: 1, work: 900 }, tm: { kmh: [3.2, 4], inc: 15 }, phase: 2 },
+        { name: "Lunga e ripida", text: "20 minuti tra il 12 e il 15%.", dose: { sets: 1, work: 1200 }, tm: { kmh: [3.5, 4.2], inc: [12, 15] }, phase: 2 }
+      ],
+      martial: "Gambe che spingono in salita sono gambe che spingono nel clinch, nei cambi di livello e quando ti rialzi: forza e fiato insieme, a impatto zero."
+    },
+    {
+      id: "tm-indietro", area: "tapis", name: "Camminata all'indietro", belt: true,
+      goal: "Il quadricipite al lavoro con meno carico davanti al ginocchio: all'indietro la coscia spinge di più e la rotula viene schiacciata di meno.",
+      how: "Girato verso il fondo del tapis, con le mani ai corrimano, cammini all'indietro a velocità bassa: il nastro ti porta via e tu torni verso la console. Il piede appoggia prima con la punta e il ginocchio si stende spingendo.",
+      steps: [
+        "Nastro alla velocità minima: piedi sulle pedane, girati verso il fondo tenendo i corrimano. Clip agganciata.",
+        "Scendi sul nastro e cammina all'indietro, verso la console, a passi corti.",
+        "Punta, pianta, tallone: allunga il piede dietro di te e stendi del tutto il ginocchio spingendo.",
+        "Per finire torna sulle pedane, girati tenendo i corrimano e ferma il nastro."
+      ],
+      cues: [
+        "Almeno una mano sempre sul corrimano.",
+        "Il ginocchio si stende fino in fondo a ogni spinta.",
+        "Busto dritto, appena in avanti, sguardo verso il fondo del tapis."
+      ],
+      errors: [
+        { e: "Velocità troppo alta", fix: "All'indietro si va piano: 1,5–3 km/h bastano, la fatica arriva lo stesso." },
+        { e: "Passi lunghi e talloni che strisciano", fix: "Passi corti: prima la punta, poi il tallone." }
+      ],
+      dose: { sets: 3, work: 120, rest: 60 },
+      safety: "Solo con le mani ai corrimano. Nel recupero tra le serie torna sulle pedane o cammina in avanti piano. Se ti senti instabile, fermati.",
+      levels: [
+        { name: "Piano e lento", text: "Due mani ai corrimano, nastro in piano.", tm: { kmh: [1.5, 2], inc: 0 } },
+        { name: "Piano", text: "Una mano leggera sul corrimano.", dose: { sets: 3, work: 180, rest: 60 }, tm: { kmh: [2, 2.5], inc: 0 } },
+        { name: "In salita 5%", text: "Il ginocchio lavora più piegato: più quadricipite.", dose: { sets: 4, work: 150, rest: 60 }, tm: { kmh: [2, 2.8], inc: 5 } },
+        { name: "In salita 10%", text: "La pendenza più alta dello studio di Cipriani (1995).", dose: { sets: 4, work: 180, rest: 60 }, tm: { kmh: [2.2, 3], inc: 10 }, phase: 2 }
+      ],
+      martial: "Indietreggiare in guardia restando forte sulle gambe: è il passo indietro che toglie la distanza e prepara il contrattacco."
+    },
+    {
+      id: "tm-laterale", area: "tapis", name: "Passi laterali sul nastro", belt: true,
+      goal: "Controllo del ginocchio quando ti muovi di lato: glutei e fianchi che tengono il ginocchio in linea, con il nastro che detta il ritmo.",
+      how: "Di fianco sul nastro lento, le mani sul corrimano davanti a te: passi laterali senza mai incrociare i piedi, poi ti giri e fai l'altro lato.",
+      steps: [
+        "Nastro fermo e clip agganciata: mettiti di fianco sul nastro, mani sul corrimano davanti a te, e avvia alla velocità minima.",
+        "Ginocchia morbide e bacino un po' basso, poi porta la velocità a quella del livello.",
+        "Passo laterale: si apre il piede che sta avanti, l'altro lo raggiunge, mai incrociati.",
+        "Cambio lato: velocità minima, girati tenendo il corrimano e riparti."
+      ],
+      cues: [
+        "Punte dei piedi dritte, ginocchia sopra le punte.",
+        "Passi piccoli e regolari, piedi che sfiorano il nastro.",
+        "Busto fermo: si muovono le gambe."
+      ],
+      errors: [
+        { e: "Piedi che si incrociano", fix: "Rallenta: il piede che segue non supera mai l'altro." },
+        { e: "Ginocchio che cade verso l'interno", fix: "Bacino più basso e spinta con il bordo esterno del piede che apre." }
+      ],
+      dose: { sets: 3, work: 45, rest: 45, perSide: true },
+      safety: "Velocità bassa e una mano sempre sul corrimano. Il passo scivolato veloce solo in fase 4.",
+      levels: [
+        { name: "Passo laterale lento", text: "Due mani sul corrimano.", tm: { kmh: [1.2, 1.8], inc: 0 } },
+        { name: "Passo laterale", text: "Una mano sul corrimano, ritmo regolare.", tm: { kmh: [2, 2.5], inc: 0 } },
+        { name: "Passo laterale svelto", text: "Bacino basso, passi rapidi e corti.", dose: { sets: 4, work: 45, rest: 45, perSide: true }, tm: { kmh: [2.8, 3.2], inc: 0 }, phase: 3 },
+        { name: "Scivolato del pugile", text: "Sugli avampiedi, come nel gioco di gambe.", dose: { sets: 4, work: 30, rest: 45, perSide: true }, tm: { kmh: [3.5, 4.5], inc: 0 }, phase: 4, impact: true }
+      ],
+      martial: "Uscire di lato e girare intorno all'avversario senza perdere la guardia: il gioco di gambe laterale parte da qui."
+    },
+    {
+      id: "tm-zaino", area: "tapis", name: "Marcia in salita con lo zaino", belt: true,
+      goal: "Tutto il corpo insieme: gambe in salita, schiena e addome che portano il carico, fiato. Senza salti e senza colpi sul ginocchio.",
+      how: "Uno zaino ben stretto con un carico (bottiglie d'acqua, libri) e cammini in salita a braccia libere. Si cresce poco alla volta: prima la pendenza, poi il peso.",
+      steps: [
+        "Zaino con il peso del livello, spallacci stretti e cintura in vita se c'è: il carico sta alto, vicino alla schiena.",
+        "Clip agganciata, sali in piano a velocità minima, poi porta pendenza e velocità a quelle del livello.",
+        "Busto lungo e appena in avanti, pancia contratta, passi corti e spinti.",
+        "Negli ultimi 2 minuti in piano e lento; togli lo zaino solo a nastro fermo."
+      ],
+      cues: [
+        "Prima la pendenza, poi il peso: 2 kg in più solo quando il livello è diventato facile.",
+        "Spalle basse e mento dentro: la testa non va avanti.",
+        "Respiro regolare: se ansimi, rallenta."
+      ],
+      errors: [
+        { e: "Zaino che balla in basso", fix: "Stringi gli spallacci: il carico deve stare fra le scapole." },
+        { e: "Mani sui corrimano", fix: "Abbassa la pendenza: il lavoro del tronco è metà dell'esercizio." }
+      ],
+      dose: { sets: 1, work: 900 },
+      safety: "Parti con il 5–10% del tuo peso e non superare il 20%. Fastidio al ginocchio o alla schiena: meno peso la volta dopo.",
+      levels: [
+        { name: "Zaino leggero", text: "3–5 kg, pendenza 5%.", dose: { sets: 1, work: 600 }, tm: { kmh: [3.8, 4.5], inc: 5 } },
+        { name: "Zaino medio", text: "6–8 kg, pendenza 8%.", tm: { kmh: [3.8, 4.5], inc: 8 } },
+        { name: "Zaino pesante", text: "8–12 kg, pendenza 10%.", tm: { kmh: [3.6, 4.3], inc: 10 } },
+        { name: "Lunga e ripida", text: "8–12 kg, pendenza 12%, 20 minuti.", dose: { sets: 1, work: 1200 }, tm: { kmh: [3.5, 4.2], inc: 12 }, phase: 3 }
+      ],
+      martial: "Portare un carico con il tronco rigido è quello che fai nel clinch e nella lotta: la schiena regge, le gambe spingono, il fiato non cala."
+    },
+    {
+      id: "tm-round", area: "tapis", name: "Round sul tapis", belt: true,
+      goal: "Il fiato dei round: intervalli intensi divisi come i round di un incontro, dal passo in salita fino agli scatti.",
+      how: "Ogni serie è un round: lavoro forte per il tempo del livello, poi recupero camminando piano. Il timer annuncia velocità e pendenza di ogni round e del recupero.",
+      steps: [
+        "5 minuti di camminata per scaldarti, poi imposta pendenza e velocità del primo round.",
+        "Round: il lavoro del livello, con la clip agganciata e il passo pulito fino all'ultimo secondo.",
+        "Recupero: abbassa la velocità e cammina piano fino al round successivo.",
+        "Alla fine 3–5 minuti di camminata lenta, poi scendi a nastro fermo."
+      ],
+      cues: [
+        "Cambia velocità con i tasti rapidi, senza guardare in basso a lungo.",
+        "L'intensità giusta: a fine round riesci a dire solo poche parole.",
+        "Prima viene la pendenza, poi la velocità: in salita il ginocchio prende meno colpi."
+      ],
+      errors: [
+        { e: "Salire sul nastro già veloce", fix: "Cambia la velocità restando sul nastro: il round parte quando il tapis è arrivato alla velocità." },
+        { e: "Ultimi round con il passo che si rompe", fix: "Togli 0,5 km/h: il round conta se la forma resta pulita." }
+      ],
+      dose: { sets: 4, work: 180, rest: 60 },
+      safety: "Il giorno giallo si fa solo la versione in camminata. La corsa nei round arriva in fase 3, gli scatti in fase 4. Mai in discesa.",
+      levels: [
+        { name: "Round in salita", text: "4 round da 3 minuti a passo svelto al 10%, 1 minuto lento.", tm: { kmh: [5, 6], inc: 10, rest: { kmh: 3.5 } } },
+        { name: "Round ripidi", text: "5 round: 2 minuti al 12% e l'ultimo minuto al 15%.", dose: { sets: 5, work: 180, rest: 60, tasks: ["2 minuti al 12%, l'ultimo minuto al 15%", "2 minuti al 12%, l'ultimo minuto al 15%", "2 minuti al 12%, l'ultimo minuto al 15%", "2 minuti al 12%, l'ultimo minuto al 15%", "2 minuti al 12%, l'ultimo minuto al 15%"] }, tm: { kmh: [4.5, 5.5], inc: [12, 15], rest: { kmh: 3.5 } }, phase: 2 },
+        { name: "Round di corsa", text: "6 round da 2 minuti di corsa leggera al 3%, 1 minuto camminando.", dose: { sets: 6, work: 120, rest: 60 }, tm: { kmh: [7, 8.5], inc: 3, rest: { kmh: 5 } }, phase: 3, impact: true },
+        { name: "Ripetute in salita", text: "6 volte 1 minuto di corsa svelta al 6%, 2 minuti camminando.", dose: { sets: 6, work: 60, rest: 120 }, tm: { kmh: [9, 11], inc: 6, rest: { kmh: 4.5 } }, phase: 3, minMonths: 6, impact: true },
+        { name: "Scatti in salita", text: "8 scatti da 30 secondi al 6–8%, 90 secondi camminando.", dose: { sets: 8, work: 30, rest: 90 }, tm: { kmh: [11, 14], inc: [6, 8], rest: { kmh: 4.5 } }, phase: 4, impact: true }
+      ],
+      martial: "Il round sul tapis prepara il fiato del round vero: nella meta-analisi di Vasconcelos (2020) gli intervalli intensi hanno alzato il massimo consumo di ossigeno sia in chi colpisce sia in chi lotta."
+    },
+    {
+      id: "tm-piegamenti", area: "tapis", name: "Piegamenti al tapis roulant",
+      goal: "Petto, spalle e tricipiti usando il tapis spento come panca: mani in alto è più facile, piedi sulla pedana è più duro.",
+      how: "Tapis spento e chiave tolta. Le mani vanno sui corrimano o su una pedana laterale, oppure i piedi sulla pedana e le mani a terra: cambia solo quanto è inclinato il corpo, il movimento è lo stesso.",
+      steps: [
+        "Tapis spento e chiave tolta: spingilo con le mani e controlla che non si muova.",
+        "Mani dove dice il livello, poco più larghe delle spalle; corpo dritto dalla testa ai talloni.",
+        "Scendi in 2 secondi, gomiti a 45° dal busto, finché il petto sfiora l'appoggio.",
+        "Spingi via e risali senza far cadere il bacino."
+      ],
+      cues: [
+        "Gambe tese e glutei stretti: il ginocchio resta dritto per tutto l'esercizio.",
+        "Mani e piedi sulle parti fisse (corrimano, pedane laterali), mai sul nastro.",
+        "Le ultime 2–3 ripetizioni dure, con la forma pulita."
+      ],
+      errors: [
+        { e: "Mani sul nastro", fix: "Il nastro scivola anche da spento: usa la pedana laterale, che è fissa." },
+        { e: "Bacino che cade", fix: "Un appoggio più alto finché il corpo resta dritto." }
+      ],
+      dose: { sets: 3, reps: "8–15", rest: 75 },
+      safety: "Il tapis deve essere spento, con la chiave tolta e, se è pieghevole, bloccato aperto. Corrimano solo se il tapis è pesante e non si muove.",
+      levels: [
+        { name: "Mani sui corrimano", text: "Corpo molto inclinato: per imparare." },
+        { name: "Mani sulla pedana", text: "Di fianco al tapis, mani sulla pedana laterale." },
+        { name: "Piedi sulla pedana", text: "Mani a terra e piedi sulla pedana: più lavoro per spalle e petto alto.", dose: { sets: 4, reps: "8–12", rest: 90 } },
+        { name: "Piedi sulla pedana con pausa", text: "Un secondo fermo a un centimetro da terra.", dose: { sets: 4, reps: "6–10", rest: 90 } }
+      ],
+      martial: "La spinta del diretto parte da petto e tricipiti: piegamenti forti, pugni che arrivano."
+    },
+    {
+      id: "tm-plank", area: "tapis", name: "Plank al tapis roulant",
+      goal: "Addome e spalle in tenuta, usando la pedana per rendere il plank più facile o più difficile, sempre a ginocchia tese.",
+      how: "Mani sulla pedana del tapis spento (più facile), poi avambracci a terra, poi piedi sulla pedana (più difficile). Corpo dritto e ginocchia tese: per l'operata è anche lavoro di estensione.",
+      steps: [
+        "Tapis spento e chiave tolta. Mani, avambracci o piedi dove dice il livello.",
+        "Spalle sopra le mani (o i gomiti), corpo dritto dalla testa ai talloni, ginocchia tese.",
+        "Stringi glutei e pancia come per incassare un pugno, respira corto.",
+        "Tieni il tempo, poi porta il bacino in alto e torna in piedi con calma."
+      ],
+      cues: [
+        "Bacino in linea: né su né giù.",
+        "Ginocchia tese per tutto il tempo.",
+        "All'ultimo livello tocca la spalla opposta senza far ruotare il bacino."
+      ],
+      errors: [
+        { e: "Bacino che cade", fix: "Tempo più corto o un appoggio più alto." },
+        { e: "Fiato trattenuto", fix: "Respira corto e regolare, conta a voce alta." }
+      ],
+      dose: { sets: 3, work: 30, rest: 30 },
+      levels: [
+        { name: "Mani sulla pedana", text: "Braccia tese e corpo inclinato: più facile." },
+        { name: "A terra", text: "Plank classico sugli avambracci.", dose: { sets: 3, work: 40, rest: 30 } },
+        { name: "Piedi sulla pedana", text: "Piedi rialzati: più carico su addome e spalle." },
+        { name: "Tocchi alla spalla", text: "Sulle mani, piedi sulla pedana: tocchi alternati alla spalla opposta.", dose: { sets: 3, work: 40, rest: 40 } }
+      ],
+      martial: "Un addome rigido regge i colpi al corpo e porta la forza delle gambe nei pugni."
     },
 
     /* ------------------------------------------------------------------ PARTE ALTA */
@@ -1025,9 +1273,9 @@
     {
       id: "rematore", area: "upper", name: "Rematore con manubrio",
       goal: "Dorsali e parte alta della schiena: bilanciano la spinta dei pugni e tengono le spalle sane.",
-      how: "Una mano su un tavolo, busto inclinato: tiri il manubrio verso il fianco.",
+      how: "Una mano su un tavolo (o sul corrimano del tapis spento), busto inclinato: tiri il manubrio verso il fianco.",
       steps: [
-        "Mano libera su un tavolo, busto inclinato in avanti, piedi sfalsati e ginocchia appena sbloccate (niente ginocchio sulla panca).",
+        "Mano libera su un tavolo o sul corrimano del tapis spento, busto inclinato in avanti, piedi sfalsati e ginocchia appena sbloccate (niente ginocchio sulla panca).",
         "Manubrio appeso sotto la spalla, schiena dritta.",
         "Tira il gomito verso il fianco, portando il manubrio all'altezza della tasca.",
         "Un attimo fermo, poi scendi in 2 secondi allungando la spalla."
@@ -1664,6 +1912,14 @@
       2: ["shadow-fermo", "colpi-equilibrio", "calci-rallentatore", "passi-guardia"],
       3: ["shadow-movimento", "corda", "calci-lenti"],
       4: ["shadow-movimento", "calci-lenti", "sparring"]
+    },
+    // Tapis e tutto il corpo: blocchi sul nastro alternati a esercizi accanto al tapis spento.
+    // Con il tapis la corsa a intervalli si fa qui e non nella sessione delle gambe.
+    tapis: {
+      1: ["tm-cammino", "tm-piegamenti", "tm-salita", "rematore", "tm-indietro", "tm-plank"],
+      2: ["tm-salita", "tm-piegamenti", "tm-indietro", "rematore", "tm-laterale", "tm-round", "tm-plank"],
+      3: ["tm-zaino", "tm-piegamenti", "tm-laterale", "rematore", "corsa", "tm-plank"],
+      4: ["tm-round", "tm-piegamenti", "tm-laterale", "rematore", "tm-zaino", "tm-plank"]
     }
   };
 
@@ -1673,6 +1929,7 @@
     legs: { label: "Gambe e tecnica", short: "Gambe", minutes: 45 },
     upperA: { label: "Parte alta A e tecnica", short: "Parte alta A", minutes: 40 },
     upperB: { label: "Parte alta B e tecnica", short: "Parte alta B", minutes: 40 },
+    tapis: { label: "Tapis e tutto il corpo", short: "Tapis", minutes: 50 },
     martial: { label: "Solo tecnica marziale", short: "Tecnica", minutes: 12 }
   };
 
@@ -1768,7 +2025,15 @@
     schoenfeld: { label: "Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res 2017;31(12):3508–3523.", url: "https://pubmed.ncbi.nlm.nih.gov/28834797/" },
     behm: { label: "Behm DG, Blazevich AJ, Kay AD, McHugh M. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: a systematic review. Appl Physiol Nutr Metab 2016;41(1):1–11.", url: "https://pure.northampton.ac.uk/en/publications/acute-effects-of-muscle-stretching-on-physical-performance-range-/" },
     thomas: { label: "Thomas E, Bianco A, Paoli A, Palma A. The relation between stretching typology and stretching duration: the effects on range of motion. Int J Sports Med 2018;39(4):243–254.", url: "https://pubmed.ncbi.nlm.nih.gov/29506306/" },
-    morton: { label: "Morton RW e colleghi. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength. Br J Sports Med 2018;52(6):376–384.", url: "https://bjsm.bmj.com/content/52/6/376" }
+    morton: { label: "Morton RW e colleghi. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength. Br J Sports Med 2018;52(6):376–384.", url: "https://bjsm.bmj.com/content/52/6/376" },
+    lange: { label: "Lange GW, Hintermeister RA, Schlegel T, Dillman CJ, Steadman JR. Electromyographic and kinematic analysis of graded treadmill walking and the implications for knee rehabilitation. JOSPT 1996;23(5):294–301.", url: "https://pubmed.ncbi.nlm.nih.gov/8728527/" },
+    cipriani: { label: "Cipriani DJ, Armstrong CW, Gaul S. Backward walking at three levels of treadmill inclination: an electromyographic and kinematic analysis. JOSPT 1995;22(3):95–102.", url: "https://digitalcommons.chapman.edu/pt_articles/19" },
+    roos: { label: "Roos PE, Barton N, van Deursen RWM. Patellofemoral joint compression forces in backward and forward running. J Biomech 2012;45(9):1656–1660.", url: "https://pubmed.ncbi.nlm.nih.gov/22503882/" },
+    gottschall: { label: "Gottschall JS, Kram R. Ground reaction forces during downhill and uphill running. J Biomech 2005;38(3):445–452.", url: "https://pubmed.ncbi.nlm.nih.gov/15652542/" },
+    jones: { label: "Jones AM, Doust JH. A 1% treadmill grade most accurately reflects the energetic cost of outdoor running. J Sports Sci 1996;14(4):321–327.", url: "https://pubmed.ncbi.nlm.nih.gov/8887211/" },
+    rambaud: { label: "Rambaud AJM, Ardern CL, Thoreux P, Regnaux JP, Edouard P. Criteria for return to running after anterior cruciate ligament reconstruction: a scoping review. Br J Sports Med 2018;52(22):1437–1444.", url: "https://pubmed.ncbi.nlm.nih.gov/29720478/" },
+    vasconcelos: { label: "Vasconcelos BB, Protzen GV, Galliano LM, Kirk C, Del Vecchio FB. Effects of high-intensity interval training in combat sports: a systematic review with meta-analysis. J Strength Cond Res 2020;34(3):888–900.", url: "https://pubmed.ncbi.nlm.nih.gov/31904713/" },
+    who: { label: "Bull FC e colleghi. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54(24):1451–1462.", url: "https://bjsm.bmj.com/content/54/24/1451" }
   };
 
   const LESSONS = [
@@ -1846,6 +2111,30 @@
       sources: ["schoenfeld", "morton"]
     },
     {
+      id: "tapis",
+      title: "Il tapis roulant nel recupero",
+      lead: "Velocità e pendenza sono due manopole: con la pendenza alleni le gambe senza impatto, con la velocità il fiato.",
+      body: [
+        "In salita le cosce lavorano molto di più. Lange e colleghi (1996) hanno misurato la camminata in piano, al 12% e al 24% di pendenza: salendo con la pendenza il lavoro medio del vasto mediale è più che raddoppiato e quello del bicipite femorale è cresciuto di circa la metà, con il ginocchio un po' più piegato all'appoggio. Gli autori indicavano una pendenza appena sopra il 12% come buon compromesso per la riabilitazione del ginocchio: quadricipite e femorali al lavoro, poco fastidio alla rotula e poco carico sul crociato. Per questo la camminata in salita arriva al 12–15%.",
+        "All'indietro il ginocchio lavora in un altro modo. Camminando all'indietro a 4 km/h, dallo 0 al 10% di pendenza, cresceva il lavoro di quadricipite, femorali e polpaccio e il ginocchio toccava più piegato (Cipriani 1995). Nella corsa all'indietro la compressione dietro la rotula era più bassa che in avanti: 3,4 contro 4,5 volte il peso del corpo (Roos 2012). È utile se l'innesto viene dal tendine rotuleo o se senti fastidio davanti al ginocchio.",
+        "Mai in discesa. Correndo in discesa i picchi d'impatto crescevano fino al 54% e la frenata fino al 73%; in salita l'impatto calava fino a sparire alla pendenza più alta studiata (Gottschall e Kram 2005). Per correre con la stessa fatica che fuori basta l'1% di pendenza (Jones e Doust 1996).",
+        "La corsa torna per criteri. Negli studi raccolti da Rambaud (2018) si ripartiva di solito verso la 12ª settimana, ma meno di uno studio su cinque controllava anche forza, movimento e gonfiore. Qui la corsa arriva in fase 3 (almeno 4 mesi e test all'80%) e cresce sul tapis, a intervalli."
+      ],
+      sources: ["lange", "cipriani", "roos", "gottschall", "jones", "rambaud"]
+    },
+    {
+      id: "tutto-corpo",
+      title: "Tutto il corpo con una macchina sola",
+      lead: "Il tapis fa lavorare gambe e fiato; spento, il suo telaio diventa la panca per la parte alta.",
+      body: [
+        "La sessione «Tapis e tutto il corpo» alterna blocchi sul nastro (camminata, salita, all'indietro, di lato, round) a esercizi accanto al tapis spento: piegamenti con le mani sui corrimano o sulla pedana, rematore con la mano sul corrimano, plank. In 45–50 minuti lavorano gambe, schiena, petto, spalle, addome e cuore, con il ginocchio sempre sotto controllo. Nella settimana si alterna con gambe e parte alta: gambe, parte alta, tapis, e di nuovo.",
+        "Per la salute l'Organizzazione mondiale della sanità consiglia agli adulti 150–300 minuti a settimana di attività moderata (o 75–150 di attività intensa) e almeno due giorni di esercizi di forza (Bull 2020): due sessioni al tapis e le altre del piano li superano.",
+        "Per le arti marziali conta il fiato dei round. Nella meta-analisi di Vasconcelos (2020) gli allenamenti a intervalli intensi hanno alzato il massimo consumo di ossigeno sia negli sport di colpi sia nella lotta. Il «Round sul tapis» parte in camminata in salita e arriva agli scatti solo in fase 4.",
+        "Sicurezza: clip della chiave sempre agganciata quando il nastro si muove; si sale e si scende dalle pedane con il nastro lento; per gli esercizi accanto al tapis, motore spento e chiave tolta, e mani e piedi solo sulle parti fisse, mai sul nastro."
+      ],
+      sources: ["who", "vasconcelos", "schoenfeld"]
+    },
+    {
       id: "segnali",
       title: "Quando fermarsi e chiamare il chirurgo",
       lead: "La maggior parte dei fastidi passa da sola. Alcuni segnali no.",
@@ -1889,7 +2178,10 @@
     "colpi-equilibrio": { appoggio: 2, guardia: 1, frusta: 1 }, "passi-guardia": { appoggio: 2, potenza: 1 },
     "shadow-movimento": { guardia: 2, appoggio: 2 }, "corda": { appoggio: 2, potenza: 1 },
     "calci-rallentatore": { frusta: 3, alti: 1, aperti: 1, appoggio: 1 }, "calci-lenti": { frusta: 2, appoggio: 2, aperti: 1 },
-    "sparring": { guardia: 2, appoggio: 1, potenza: 1 }
+    "sparring": { guardia: 2, appoggio: 1, potenza: 1 },
+    "tm-cammino": { appoggio: 2, frusta: 1 }, "tm-salita": { potenza: 2, appoggio: 1 }, "tm-indietro": { frusta: 2, potenza: 1, appoggio: 1 },
+    "tm-laterale": { appoggio: 2, aperti: 1, potenza: 1 }, "tm-zaino": { potenza: 2, guardia: 2, appoggio: 1 }, "tm-round": { potenza: 2, appoggio: 1, guardia: 1 },
+    "tm-piegamenti": { guardia: 3 }, "tm-plank": { guardia: 2, frusta: 1 }
   };
   EXERCISES.forEach((e) => { e.builds = BUILDS[e.id] || {}; });
   // gli stili della Difesa (stessi id di defense/martial-data.js)

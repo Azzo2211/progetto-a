@@ -557,5 +557,8 @@
 .mf .mf-box-side { fill: #343d47; }
 .mf .mf-box-front { fill: #2b323a; }
 .mf .mf-glass { fill-opacity: 0.45; }
+/* il nastro del tapis roulant: piu' scuro del telaio */
+.mf .mf-box-top.mf-belt { fill: #1f252c; }
+.mf .mf-box-side.mf-belt, .mf .mf-box-front.mf-belt { fill: #181d22; }
 .mf .mf-fill .mf-dbbar { stroke: #c9d2dc; stroke-width: 0.026; stroke-linecap: round; }
 .mf .mf-fill .mf-dbplate { fill: #9aa6b2; stroke: #07090c; stroke-width: 0.01; }
