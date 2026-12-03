@@ -988,7 +988,7 @@
         "Per finire abbassa la velocità, metti i piedi sulle pedane e ferma il nastro."
       ],
       cues: [
-        "Passi lunghi uguali: conta «uno-due» a voce, i due tempi devono durare lo stesso.",
+        "Passi della stessa lunghezza: conta «uno-due» a voce, i due tempi devono durare uguale.",
         "Sguardo avanti e non ai piedi: busto alto, braccia che oscillano.",
         "Mani sui corrimano solo al primo livello: appoggiarsi cambia il passo."
       ],
