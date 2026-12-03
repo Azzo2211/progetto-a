@@ -3,8 +3,8 @@
  * ginocchio (verde/giallo/rosso), programma del giorno, sessioni (alternanza, versione leggera,
  * niente gambe col rosso), livelli (due «facile» = su, «dolore» = giu', limiti di fase e di mese),
  * test e fasi (criteri MOON e Grindem, date minime, cedimenti), avvisi (estensione ferma),
- * profilo, avvisi per gli esercizi della Difesa, tapis roulant (rotazione, limiti della
- * macchina, giallo e rosso), stato rovinato.
+ * profilo, avvisi per gli esercizi della Difesa, attrezzatura (Technogym Unica e tapis dentro
+ * la scheda, limiti del tapis, giallo e rosso), stato rovinato.
  *
  *   node tests/recovery.test.js
  */
@@ -172,8 +172,7 @@ test("Programma: controllo, estensione finché manca, sessione, Estensione e cal
 
 test("Sessioni: mai gambe due giorni di fila, parte alta A e B alternate", () => {
   const lab = fresh();
-  E.setTreadmill(lab, { on: false }); // senza tapis: gambe e parte alta a giorni alterni
-  assert.strictEqual(E.suggest(lab, T0).kind, "legs");
+    assert.strictEqual(E.suggest(lab, T0).kind, "legs");
   E.startSession(lab, "legs", T0);
   E.finishSession(lab, {}, T0 + 3600000);
   assert.ok(E.suggest(lab, T0 + 4000000).done, "fatta oggi");
@@ -211,60 +210,73 @@ test("Sessioni: giallo = una serie in meno e niente impatto; rosso = niente gamb
   assert.strictEqual(E.suggest(lab, T0).kind, "upperA");
 });
 
-test("Tapis: sessioni per fase, rotazione gambe -> parte alta -> tapis, corsa spostata sul tapis", () => {
-  // schema delle sessioni del tapis
-  [1, 2, 3, 4].forEach((n) => {
-    const list = D.SESSIONS.tapis[n];
-    assert.ok(list.length >= 5 && list.length <= 7, `tapis fase ${n}`);
-    list.forEach((id) => assert.ok(E.EX.has(id), `manca ${id}`));
-    assert.ok(list.some((id) => E.EX.get(id).belt) && list.some((id) => !E.EX.get(id).belt), `nastro e stazioni in fase ${n}`);
-  });
-  [1, 2].forEach((n) => D.SESSIONS.tapis[n].forEach((id) => assert.ok(!E.EX.get(id).impact, `${id} in fase ${n}`)));
-  D.EXERCISES.filter((e) => e.area === "tapis").forEach((e) => assert.ok(Object.values(D.SESSIONS.tapis).some((l) => l.includes(e.id)), `${e.id} mai usato`));
-  // ogni esercizio sul nastro ha velocita' e pendenza a ogni livello
-  D.EXERCISES.filter((e) => e.belt).forEach((e) => e.levels.forEach((L, i) => {
+test("Attrezzatura: Technogym Unica e tapis dentro la scheda, senza l'una o l'altro la scheda si adatta", () => {
+  const unica = D.EXERCISES.filter((e) => e.gear === "unica");
+  const belt = D.EXERCISES.filter((e) => e.belt);
+  assert.ok(unica.length >= 8, "esercizi dell'Unica");
+  assert.ok(!D.AREAS.some((a) => a.id === "tapis"), "niente sezione a parte per il tapis");
+  const inPlan = (plan, id) => [...Object.values(plan.legs), plan.upperA, plan.upperB].some((l) => l.includes(id));
+  unica.forEach((e) => assert.ok(inPlan(D.SESSIONS, e.id), `${e.id} fuori dalla scheda`));
+  belt.forEach((e) => assert.ok(inPlan(D.SESSIONS, e.id) && inPlan(D.SESSIONS_BASE, e.id), `${e.id} fuori dalla scheda`));
+  [D.SESSIONS_BASE.upperA, D.SESSIONS_BASE.upperB, ...Object.values(D.SESSIONS_BASE.legs)].forEach((l) => l.forEach((id) => {
+    assert.ok(E.EX.has(id), id);
+    assert.notStrictEqual(E.EX.get(id).gear, "unica", `${id} nella scheda senza Unica`);
+  }));
+  [1, 2].forEach((n) => D.SESSIONS_BASE.legs[n].forEach((id) => assert.ok(!E.EX.get(id).impact, `${id} in fase ${n}`)));
+  // ogni esercizio sul nastro ha velocità e pendenza a ogni livello
+  belt.forEach((e) => e.levels.forEach((L, i) => {
     assert.ok(L.tm && L.tm.kmh != null, `${e.id} livello ${i}: velocità`);
     const k = Array.isArray(L.tm.kmh) ? L.tm.kmh : [L.tm.kmh, L.tm.kmh];
     assert.ok(k[0] > 0 && k[0] <= k[1] && k[1] <= 16, `${e.id} livello ${i}: ${k}`);
     if (L.tm.rest) assert.ok(L.tm.rest.kmh < k[0], `${e.id} livello ${i}: recupero più lento`);
   }));
-  // rotazione con il tapis
+  // con tutte e due le macchine
   const lab = fresh();
-  assert.ok(E.tmOn(lab), "di base il tapis c'è");
-  assert.strictEqual(E.suggest(lab, T0).kind, "legs");
-  const day = (k, d) => { E.startSession(lab, k, T0 + d * DAY); E.finishSession(lab, {}, T0 + d * DAY + 3600000); };
-  day("legs", 0);
-  assert.strictEqual(E.suggest(lab, T0 + DAY).kind, "upperA");
-  day("upperA", 1);
-  const t = E.suggest(lab, T0 + 2 * DAY);
-  assert.strictEqual(t.kind, "tapis");
-  assert.ok(/tapis/.test(t.reason));
-  day("tapis", 2);
-  assert.strictEqual(E.suggest(lab, T0 + 3 * DAY).kind, "legs");
-  day("legs", 3);
-  // dopo le gambe e un giorno di riposo: parte alta, non di nuovo gambe
-  assert.strictEqual(E.suggest(lab, T0 + 5 * DAY).kind, "upperB");
-  const tp = E.buildSession(lab, "tapis", T0 + 5 * DAY);
-  assert.deepStrictEqual(tp.items.map((x) => x.id), D.SESSIONS.tapis[1], "niente tecnica marziale nella sessione del tapis");
-  // in fase 3 la corsa passa dalla sessione delle gambe a quella del tapis
+  assert.ok(E.unicaOn(lab) && E.tmOn(lab), "di base ci sono Unica e tapis");
+  const ids = (l, k, t = T0) => E.buildSession(l, k, t).items.map((x) => x.id);
+  const legs1 = ids(lab, "legs");
+  assert.deepStrictEqual(legs1, D.SESSIONS.legs[1].concat(D.SESSIONS.martial[1]));
+  assert.ok(legs1.includes("un-legext") && legs1[0] === "tm-cammino");
+  assert.ok(ids(lab, "upperA").includes("tm-salita") && ids(lab, "upperB").includes("un-lat"));
+  // senza Unica: la scheda con i manubri, il tapis resta
+  E.setUnica(lab, false);
+  assert.ok(!E.unicaOn(lab));
+  assert.deepStrictEqual(ids(lab, "legs"), D.SESSIONS_BASE.legs[1].concat(D.SESSIONS.martial[1]));
+  assert.ok(ids(lab, "upperA").includes("floor-press") && !ids(lab, "upperA").some((id) => id.startsWith("un-")));
+  E.setUnica(lab, true);
+  // senza tapis: niente nastro; la corsa si fa fuori, i round diventano corsa solo nelle gambe
   const run = fresh(10);
-  E.recordTest(run, testsFor(3), T0);
-  assert.ok(!E.buildSession(run, "legs", T0).items.some((x) => x.id === "corsa"));
-  assert.ok(E.buildSession(run, "tapis", T0).items.some((x) => x.id === "corsa"));
+  E.recordTest(run, testsFor(4), T0);
+  assert.strictEqual(E.phase(run, T0), 4);
+  assert.ok(ids(run, "legs").includes("tm-round") && ids(run, "upperB").includes("tm-round"));
   E.setTreadmill(run, { on: false });
-  assert.ok(E.buildSession(run, "legs", T0).items.some((x) => x.id === "corsa"), "senza tapis la corsa resta nelle gambe");
-  assert.strictEqual(E.buildSession(run, "tapis", T0).items.length, 0);
-  // un tapis che arriva solo a 6 km/h: la corsa resta fuori (gambe), il resto si fa
+  const noTm = ids(run, "legs");
+  assert.ok(noTm.includes("corsa") && !noTm.some((id) => E.EX.get(id).belt && !E.EX.get(id).outdoor), noTm.join());
+  assert.ok(!ids(run, "upperB").includes("corsa") && !ids(run, "upperB").includes("tm-round"), "niente corsa nella parte alta");
+  assert.ok(!ids(run, "upperA").includes("tm-salita"));
+  assert.strictEqual(E.tmOf(run, E.EX.get("corsa"), 0), null, "la corsa fuori non ha velocità del tapis");
+  // un tapis che arriva solo a 6 km/h: la corsa si fa fuori e sale di livello come prima, i round restano in camminata
   E.setTreadmill(run, { kmh: 6, inc: 10 });
-  assert.ok(E.buildSession(run, "legs", T0).items.some((x) => x.id === "corsa"));
-  const slow = E.buildSession(run, "tapis", T0).items.map((x) => x.id);
-  assert.ok(!slow.includes("corsa") && slow.includes("tm-zaino"), slow.join());
-  // la corsa fatta fuori non ha velocità del tapis e sale di livello come prima
-  assert.strictEqual(E.tmOf(run, E.EX.get("corsa"), 0), null);
+  assert.ok(!E.onTreadmill(run, E.EX.get("corsa")) && E.onTreadmill(run, E.EX.get("tm-round")));
   assert.strictEqual(E.maxLevel(run, E.EX.get("corsa"), 3, T0), E.EX.get("corsa").levels.length - 1);
+  assert.strictEqual(E.maxLevel(run, E.EX.get("tm-round"), 4, T0), 1);
+  // nella parte alta i round restano in camminata, nelle gambe di fase 4 arrivano agli scatti
+  E.setTreadmill(run, { kmh: 16, inc: 15 });
+  run.levels["tm-round"] = 4;
+  const lv = (k, id) => E.buildSession(run, k, T0).items.find((x) => x.id === id).lv;
+  assert.strictEqual(lv("legs", "tm-round"), 4);
+  assert.strictEqual(lv("upperB", "tm-round"), 1);
+  // la rotazione resta gambe / parte alta, senza una sessione del tapis
+  assert.ok(!Object.keys(D.SESSION_INFO).filter((k) => !D.SESSION_INFO[k].old).includes("tapis"));
+  // stato: interruttore dell'Unica e vecchie sessioni del tapis nello storico
+  assert.strictEqual(E.ensure({ prefs: { unica: "x" } }, T0).prefs.unica, true);
+  assert.strictEqual(E.ensure({ prefs: { unica: false } }, T0).prefs.unica, false);
+  const old = E.ensure({ sessions: [{ t: T0 - DAY, kind: "tapis", phase: 2, results: { "tm-salita": "ok" } }], current: { kind: "tapis", startedAt: T0, items: ["tm-zaino", "tm-salita"], results: {} } }, T0);
+  assert.strictEqual(old.sessions.length, 1, "le sessioni fatte restano nello storico");
+  assert.deepStrictEqual(old.current.items, ["tm-salita"], "gli esercizi tolti spariscono dalla sessione aperta");
 });
 
-test("Tapis: velocità e pendenza entro i limiti della macchina, giallo in camminata, rosso niente tapis", () => {
+test("Tapis: velocità e pendenza entro i limiti della macchina, giallo in camminata, rosso niente nastro", () => {
   const lab = fresh(10);
   E.recordTest(lab, testsFor(4), T0);
   assert.strictEqual(E.phase(lab, T0), 4);
@@ -274,7 +286,7 @@ test("Tapis: velocità e pendenza entro i limiti della macchina, giallo in cammi
   assert.strictEqual(E.tmLine(E.tmOf(lab, salita, 1)), "3,5–4,5 km/h, pendenza 8%");
   assert.strictEqual(E.tmLine(E.tmOf(lab, E.EX.get("tm-indietro"), 0)), "1,5–2 km/h, in piano");
   assert.strictEqual(E.tmRestLine(E.tmOf(lab, round, 0)), "cammina a 3,5 km/h, stessa pendenza");
-  assert.strictEqual(E.tmOf(lab, E.EX.get("tm-piegamenti"), 0), null);
+  assert.strictEqual(E.tmOf(lab, E.EX.get("un-chest"), 0), null);
   // limiti: pendenza massima 10%, velocità 12
   assert.ok(E.setTreadmill(lab, { kmh: "12", inc: "10" }).ok);
   const steep = E.tmOf(lab, salita, 3);
@@ -292,21 +304,22 @@ test("Tapis: velocità e pendenza entro i limiti della macchina, giallo in cammi
   assert.deepStrictEqual(lab.prefs.tm, { on: true, kmh: null, inc: null });
   // giallo: niente corsa, round in camminata, blocchi sul nastro più corti
   lab.levels["tm-round"] = 4;
-  const normal = E.buildSession(lab, "tapis", T0);
+  lab.levels["tm-salita"] = 4;
+  const normal = E.buildSession(lab, "legs", T0);
   assert.strictEqual(normal.items.find((x) => x.id === "tm-round").lv, 4);
+  const upNormal = E.buildSession(lab, "upperA", T0).items.find((x) => x.id === "tm-salita").dose.work;
   E.checkIn(lab, { swelling: 1, pain: 2, trend: 1 }, T0);
-  const light = E.buildSession(lab, "tapis", T0);
-  const r = light.items.find((x) => x.id === "tm-round");
-  assert.strictEqual(r.lv, 1, "torna all'ultimo livello senza impatto");
+  const light = E.buildSession(lab, "legs", T0);
+  assert.strictEqual(light.items.find((x) => x.id === "tm-round").lv, 1, "torna all'ultimo livello senza impatto");
   assert.ok(!light.items.some((x) => E.EX.get(x.id).levels[x.lv].impact || E.EX.get(x.id).impact));
-  const zn = normal.items.find((x) => x.id === "tm-zaino").dose.work;
-  const zl = light.items.find((x) => x.id === "tm-zaino").dose.work;
-  assert.ok(zl < zn && zl >= 300, `${zl} contro ${zn}`);
-  // rosso: niente tapis e mai suggerito
+  const upLight = E.buildSession(lab, "upperA", T0).items.find((x) => x.id === "tm-salita").dose.work;
+  assert.ok(upLight < upNormal && upLight >= 300, `${upLight} contro ${upNormal}`);
+  // rosso: niente gambe e niente nastro, nemmeno in camminata nella parte alta
   E.checkIn(lab, { swelling: 2, pain: 0, trend: 0 }, T0);
-  assert.strictEqual(E.buildSession(lab, "tapis", T0).items.length, 0);
-  assert.strictEqual(E.startSession(lab, "tapis", T0), null);
-  assert.notStrictEqual(E.suggest(lab, T0).kind, "tapis");
+  assert.strictEqual(E.buildSession(lab, "legs", T0).items.length, 0);
+  const redUp = E.buildSession(lab, "upperA", T0).items;
+  assert.ok(redUp.length && !redUp.some((x) => E.EX.get(x.id).belt));
+  assert.ok(redUp.some((x) => x.id === "un-chest"), "l'Unica per la parte alta resta");
   // stato rovinato
   const bad = E.ensure({ prefs: { tm: { on: "x", kmh: 999, inc: -5 } } }, T0);
   assert.deepStrictEqual(bad.prefs.tm, { on: true, kmh: null, inc: null });

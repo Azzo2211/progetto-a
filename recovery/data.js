@@ -13,8 +13,10 @@
  * sicurezza, livelli (dal piu' facile; un livello puo' chiedere una fase o un mese minimo) e cosa
  * da' alle arti marziali. Schema controllato da tests/recovery.test.js.
  *
- * Tapis roulant (area "tapis"): camminata, salita, all'indietro, di lato, con lo zaino, round,
- * piegamenti e plank al tapis spento; la corsa a intervalli ha velocita' e pendenza per livello.
+ * Attrezzatura di casa (gear): Technogym Unica (gear: "unica": leg extension, abduzione e flessione
+ * al cavo, chest press, rematore, shoulder press, lat machine, taglio al cavo) e tapis roulant
+ * (belt: camminata, salita, all'indietro, di lato, round; la corsa ha velocita' e pendenza per
+ * livello). Le sessioni li usano dove servono; SESSIONS_BASE e' la scheda senza l'Unica.
  * Fonti: Lange 1996 (salita), Cipriani 1995 e Roos 2012 (all'indietro), Gottschall e Kram 2005
  * (salita e discesa), Jones e Doust 1996 (1%), Rambaud 2018 (ritorno alla corsa), Vasconcelos 2020
  * (intervalli negli sport da combattimento), OMS 2020 (Bull).
@@ -30,7 +32,6 @@
     { id: "ext", label: "Estensione" },
     { id: "kick", label: "Flessibilità" },
     { id: "legs", label: "Gambe" },
-    { id: "tapis", label: "Tapis roulant" },
     { id: "upper", label: "Parte alta" },
     { id: "core", label: "Tronco" },
     { id: "martial", label: "Tecnica marziale" }
@@ -884,7 +885,7 @@
       martial: "Atterrare dopo un salto, una schivata o un calcio senza che il ginocchio crolli: è la protezione migliore del legamento nuovo."
     },
     {
-      id: "corsa", area: "legs", name: "Corsa a intervalli", impact: true, belt: true,
+      id: "corsa", area: "legs", name: "Corsa a intervalli", impact: true, belt: true, outdoor: true,
       goal: "Tornare a correre in linea retta, con progressione e senza gonfiore.",
       how: "Sul tapis roulant (o su terreno piano) alterni corsa leggera e camminata. Il nastro tiene la velocità costante e l'1% di pendenza rende la corsa simile a quella all'aperto. Sali di livello solo se il giorno dopo il ginocchio è come prima.",
       steps: [
@@ -972,13 +973,14 @@
       martial: "Saltelli su una gamba vogliono dire calci in serie e spostamenti esplosivi senza paura."
     },
 
-    /* ------------------------------------------------------------------ TAPIS ROULANT
+    /* ------------------------------------------------------------------ SUL TAPIS ROULANT
      * belt: si fa sul nastro in movimento. tm (per livello): velocità in km/h e pendenza in %
      * (numero o [da, a]); rest = velocità del recupero, stessa pendenza. Un livello con
-     * impact: true si salta il giorno giallo (si resta al livello in camminata).
+     * impact: true si salta il giorno giallo e nelle sessioni della parte alta (si resta al
+     * livello in camminata). noTm = l'esercizio che lo sostituisce senza tapis.
      */
     {
-      id: "tm-cammino", area: "tapis", name: "Camminata di rieducazione", belt: true,
+      id: "tm-cammino", area: "legs", name: "Camminata di rieducazione", belt: true,
       goal: "Rifare il passo giusto: tallone che tocca con il ginocchio dritto e passi uguali sulle due gambe, senza zoppicare.",
       how: "Sul tapis in piano, a velocità costante, pensi a un dettaglio del passo alla volta. Il nastro tiene il ritmo e ti fa sentire subito se una gamba fa il passo più corto.",
       steps: [
@@ -1008,7 +1010,7 @@
       martial: "Il passo pulito è la base di ogni spostamento in guardia: chi zoppica anche poco perde equilibrio e forza nei colpi."
     },
     {
-      id: "tm-salita", area: "tapis", name: "Camminata in salita", belt: true,
+      id: "tm-salita", area: "legs", name: "Camminata in salita", belt: true,
       goal: "Rinforzare quadricipite, femorali e glutei camminando: in salita le cosce lavorano molto di più, senza salti né colpi sul ginocchio.",
       how: "Cammini con il tapis in pendenza e senza tenerti. Nello studio di Lange (1996), salendo con la pendenza fino al 24% il lavoro del vasto mediale è più che raddoppiato e quello dei femorali è cresciuto di circa la metà; per il ginocchio gli autori consigliavano poco più del 12%.",
       steps: [
@@ -1038,7 +1040,7 @@
       martial: "Gambe che spingono in salita sono gambe che spingono nel clinch, nei cambi di livello e quando ti rialzi: forza e fiato insieme, a impatto zero."
     },
     {
-      id: "tm-indietro", area: "tapis", name: "Camminata all'indietro", belt: true,
+      id: "tm-indietro", area: "legs", name: "Camminata all'indietro", belt: true,
       goal: "Il quadricipite al lavoro con meno carico davanti al ginocchio: all'indietro la coscia spinge di più e la rotula viene schiacciata di meno.",
       how: "Girato verso il fondo del tapis, con le mani ai corrimano, cammini all'indietro a velocità bassa: il nastro ti porta via e tu torni verso la console. Il piede appoggia prima con la punta e il ginocchio si stende spingendo.",
       steps: [
@@ -1067,7 +1069,7 @@
       martial: "Indietreggiare in guardia restando forte sulle gambe: è il passo indietro che toglie la distanza e prepara il contrattacco."
     },
     {
-      id: "tm-laterale", area: "tapis", name: "Passi laterali sul nastro", belt: true,
+      id: "tm-laterale", area: "legs", name: "Passi laterali sul nastro", belt: true,
       goal: "Controllo del ginocchio quando ti muovi di lato: glutei e fianchi che tengono il ginocchio in linea, con il nastro che detta il ritmo.",
       how: "Di fianco sul nastro lento, le mani sul corrimano davanti a te: passi laterali senza mai incrociare i piedi, poi ti giri e fai l'altro lato.",
       steps: [
@@ -1096,36 +1098,7 @@
       martial: "Uscire di lato e girare intorno all'avversario senza perdere la guardia: il gioco di gambe laterale parte da qui."
     },
     {
-      id: "tm-zaino", area: "tapis", name: "Marcia in salita con lo zaino", belt: true,
-      goal: "Tutto il corpo insieme: gambe in salita, schiena e addome che portano il carico, fiato. Senza salti e senza colpi sul ginocchio.",
-      how: "Uno zaino ben stretto con un carico (bottiglie d'acqua, libri) e cammini in salita a braccia libere. Si cresce poco alla volta: prima la pendenza, poi il peso.",
-      steps: [
-        "Zaino con il peso del livello, spallacci stretti e cintura in vita se c'è: il carico sta alto, vicino alla schiena.",
-        "Clip agganciata, sali in piano a velocità minima, poi porta pendenza e velocità a quelle del livello.",
-        "Busto lungo e appena in avanti, pancia contratta, passi corti e spinti.",
-        "Negli ultimi 2 minuti in piano e lento; togli lo zaino solo a nastro fermo."
-      ],
-      cues: [
-        "Prima la pendenza, poi il peso: 2 kg in più solo quando il livello è diventato facile.",
-        "Spalle basse e mento dentro: la testa non va avanti.",
-        "Respiro regolare: se ansimi, rallenta."
-      ],
-      errors: [
-        { e: "Zaino che balla in basso", fix: "Stringi gli spallacci: il carico deve stare fra le scapole." },
-        { e: "Mani sui corrimano", fix: "Abbassa la pendenza: il lavoro del tronco è metà dell'esercizio." }
-      ],
-      dose: { sets: 1, work: 900 },
-      safety: "Parti con il 5–10% del tuo peso e non superare il 20%. Fastidio al ginocchio o alla schiena: meno peso la volta dopo.",
-      levels: [
-        { name: "Zaino leggero", text: "3–5 kg, pendenza 5%.", dose: { sets: 1, work: 600 }, tm: { kmh: [3.8, 4.5], inc: 5 } },
-        { name: "Zaino medio", text: "6–8 kg, pendenza 8%.", tm: { kmh: [3.8, 4.5], inc: 8 } },
-        { name: "Zaino pesante", text: "8–12 kg, pendenza 10%.", tm: { kmh: [3.6, 4.3], inc: 10 } },
-        { name: "Lunga e ripida", text: "8–12 kg, pendenza 12%, 20 minuti.", dose: { sets: 1, work: 1200 }, tm: { kmh: [3.5, 4.2], inc: 12 }, phase: 3 }
-      ],
-      martial: "Portare un carico con il tronco rigido è quello che fai nel clinch e nella lotta: la schiena regge, le gambe spingono, il fiato non cala."
-    },
-    {
-      id: "tm-round", area: "tapis", name: "Round sul tapis", belt: true,
+      id: "tm-round", area: "legs", name: "Round sul tapis", belt: true, noTm: "corsa",
       goal: "Il fiato dei round: intervalli intensi divisi come i round di un incontro, dal passo in salita fino agli scatti.",
       how: "Ogni serie è un round: lavoro forte per il tempo del livello, poi recupero camminando piano. Il timer annuncia velocità e pendenza di ogni round e del recupero.",
       steps: [
@@ -1144,7 +1117,7 @@
         { e: "Ultimi round con il passo che si rompe", fix: "Togli 0,5 km/h: il round conta se la forma resta pulita." }
       ],
       dose: { sets: 4, work: 180, rest: 60 },
-      safety: "Il giorno giallo si fa solo la versione in camminata. La corsa nei round arriva in fase 3, gli scatti in fase 4. Mai in discesa.",
+      safety: "Nelle sessioni della parte alta e il giorno giallo si fa solo la versione in camminata: la corsa nei round arriva in fase 3, gli scatti in fase 4, sempre nella sessione delle gambe. Mai in discesa.",
       levels: [
         { name: "Round in salita", text: "4 round da 3 minuti a passo svelto al 10%, 1 minuto lento.", tm: { kmh: [5, 6], inc: 10, rest: { kmh: 3.5 } } },
         { name: "Round ripidi", text: "5 round: 2 minuti al 12% e l'ultimo minuto al 15%.", dose: { sets: 5, work: 180, rest: 60, tasks: ["2 minuti al 12%, l'ultimo minuto al 15%", "2 minuti al 12%, l'ultimo minuto al 15%", "2 minuti al 12%, l'ultimo minuto al 15%", "2 minuti al 12%, l'ultimo minuto al 15%", "2 minuti al 12%, l'ultimo minuto al 15%"] }, tm: { kmh: [4.5, 5.5], inc: [12, 15], rest: { kmh: 3.5 } }, phase: 2 },
@@ -1154,62 +1127,238 @@
       ],
       martial: "Il round sul tapis prepara il fiato del round vero: nella meta-analisi di Vasconcelos (2020) gli intervalli intensi hanno alzato il massimo consumo di ossigeno sia in chi colpisce sia in chi lotta."
     },
+
+    /* ------------------------------------------------------------------ TECHNOGYM UNICA
+     * gear: "unica". Pacco pesi da 5 a 90 kg a passi di 5 kg, ganci del cavo in alto e in basso,
+     * cavigliera e maniglia. Il carico si sceglie dalle ripetizioni: le ultime 2 devono essere dure.
+     */
     {
-      id: "tm-piegamenti", area: "tapis", name: "Piegamenti al tapis roulant",
-      goal: "Petto, spalle e tricipiti usando il tapis spento come panca: mani in alto è più facile, piedi sulla pedana è più duro.",
-      how: "Tapis spento e chiave tolta. Le mani vanno sui corrimano o su una pedana laterale, oppure i piedi sulla pedana e le mani a terra: cambia solo quanto è inclinato il corpo, il movimento è lo stesso.",
+      id: "un-legext", area: "legs", gear: "unica", name: "Leg extension all'Unica",
+      goal: "Il quadricipite dell'operata, da solo e con un carico che puoi misurare: è il muscolo che resta più debole dopo il crociato e quello che decide il ritorno a combattere.",
+      how: "Seduto sull'Unica con i rulli davanti alle caviglie, stendi le ginocchia fino a dritte e scendi lento. Dal terzo livello lavori una gamba alla volta: prima l'operata, poi la sana con lo stesso peso, così vedi quanto manca.",
       steps: [
-        "Tapis spento e chiave tolta: spingilo con le mani e controlla che non si muova.",
-        "Mani dove dice il livello, poco più larghe delle spalle; corpo dritto dalla testa ai talloni.",
-        "Scendi in 2 secondi, gomiti a 45° dal busto, finché il petto sfiora l'appoggio.",
-        "Spingi via e risali senza far cadere il bacino."
+        "Regola il sedile: il ginocchio è all'altezza del perno della leva e il rullo appoggia appena sopra la caviglia.",
+        "Schiena allo schienale, mani alle maniglie del sedile, scegli il carico sul pacco pesi.",
+        "Stendi il ginocchio in 2 secondi fino a dritto e tieni 1 secondo contraendo forte la coscia.",
+        "Scendi in 3 secondi senza far sbattere i pesi; tra una serie e l'altra cambia gamba."
       ],
       cues: [
-        "Gambe tese e glutei stretti: il ginocchio resta dritto per tutto l'esercizio.",
-        "Mani e piedi sulle parti fisse (corrimano, pedane laterali), mai sul nastro.",
-        "Le ultime 2–3 ripetizioni dure, con la forma pulita."
+        "Arriva dritto del tutto: gli ultimi gradi sono quelli che mancano all'operata.",
+        "Si muove solo il ginocchio: coscia e sedere restano appoggiati.",
+        "Scrivi il carico dell'operata e quello della sana: la differenza deve scendere."
       ],
       errors: [
-        { e: "Mani sul nastro", fix: "Il nastro scivola anche da spento: usa la pedana laterale, che è fissa." },
-        { e: "Bacino che cade", fix: "Un appoggio più alto finché il corpo resta dritto." }
+        { e: "Slancio e pesi che sbattono", fix: "Conta: 2 su, 1 fermo, 3 giù. Se non ci riesci, togli 5 kg." },
+        { e: "Dolore davanti alla rotula", fix: "Carico più basso e, per qualche sessione, muoviti solo da 90° a 45° di piega." }
       ],
-      dose: { sets: 3, reps: "8–15", rest: 75 },
-      safety: "Il tapis deve essere spento, con la chiave tolta e, se è pieghevole, bloccato aperto. Corrimano solo se il tapis è pesante e non si muove.",
+      dose: { sets: 3, reps: 15, rest: 60 },
+      safety: "Le linee guida MOON fanno partire l'estensione a catena aperta dalla 6ª settimana con arco limitato (da 90° a 45°) e la aprono a tutto l'arco più avanti; una revisione degli studi (Perriman 2018) non ha trovato più lassità del legamento con la catena aperta che con la catena chiusa. Parti dal carico più basso del pacco.",
       levels: [
-        { name: "Mani sui corrimano", text: "Corpo molto inclinato: per imparare." },
-        { name: "Mani sulla pedana", text: "Di fianco al tapis, mani sulla pedana laterale." },
-        { name: "Piedi sulla pedana", text: "Mani a terra e piedi sulla pedana: più lavoro per spalle e petto alto.", dose: { sets: 4, reps: "8–12", rest: 90 } },
-        { name: "Piedi sulla pedana con pausa", text: "Un secondo fermo a un centimetro da terra.", dose: { sets: 4, reps: "6–10", rest: 90 } }
+        { name: "Arco corto, due gambe", text: "Da 90° a 45° di piega, carico leggero." },
+        { name: "Arco completo, due gambe", text: "Fino a gambe dritte, carico leggero.", dose: { sets: 3, reps: 12, rest: 60 } },
+        { name: "Una gamba alla volta", text: "Prima l'operata, poi la sana con lo stesso carico.", dose: { sets: 3, reps: "10–12", rest: 60, perSide: true } },
+        { name: "Una gamba, carico pesante", text: "Il carico con cui fai 8–10 ripetizioni pulite; all'operata una serie in più.", dose: { sets: 4, reps: "8–10", rest: 90, perSide: true }, phase: 2 },
+        { name: "Una gamba, pausa in alto", text: "2 secondi fermo a gamba dritta, discesa in 4 secondi.", dose: { sets: 4, reps: "6–8", rest: 90, perSide: true }, phase: 3 }
       ],
-      martial: "La spinta del diretto parte da petto e tricipiti: piegamenti forti, pugni che arrivano."
+      martial: "È il gesto del calcio frontale e della frustata del circolare: un quadricipite forte vuol dire un calcio veloce."
     },
     {
-      id: "tm-plank", area: "tapis", name: "Plank al tapis roulant",
-      goal: "Addome e spalle in tenuta, usando la pedana per rendere il plank più facile o più difficile, sempre a ginocchia tese.",
-      how: "Mani sulla pedana del tapis spento (più facile), poi avambracci a terra, poi piedi sulla pedana (più difficile). Corpo dritto e ginocchia tese: per l'operata è anche lavoro di estensione.",
+      id: "un-abduzione", area: "legs", gear: "unica", name: "Apertura laterale al cavo",
+      goal: "Medio gluteo forte su tutte e due le gambe: quella che si apre lavora contro il cavo, quella d'appoggio tiene il ginocchio in linea.",
+      how: "Cavigliera alla gamba lontana dall'Unica, agganciata al cavo basso: in piedi di fianco alla macchina, apri la gamba di lato contro il cavo. Poi giri e fai l'altra.",
       steps: [
-        "Tapis spento e chiave tolta. Mani, avambracci o piedi dove dice il livello.",
-        "Spalle sopra le mani (o i gomiti), corpo dritto dalla testa ai talloni, ginocchia tese.",
-        "Stringi glutei e pancia come per incassare un pugno, respira corto.",
-        "Tieni il tempo, poi porta il bacino in alto e torna in piedi con calma."
+        "Cavigliera alla caviglia, gancio basso, carico leggero. Di fianco all'Unica, la mano vicina appoggiata al telaio.",
+        "Peso sulla gamba vicina alla macchina, ginocchio appena sbloccato, busto dritto.",
+        "Apri la gamba con la cavigliera di 30–40 cm, punta in avanti, e tieni 1 secondo.",
+        "Torna in 2 secondi senza incrociare davanti all'altra gamba. Poi l'altro lato."
       ],
       cues: [
-        "Bacino in linea: né su né giù.",
-        "Ginocchia tese per tutto il tempo.",
-        "All'ultimo livello tocca la spalla opposta senza far ruotare il bacino."
+        "Bacino fermo: non piegarti dalla parte opposta.",
+        "Punta del piede in avanti: senti il lato del sedere.",
+        "Il ginocchio d'appoggio resta sopra il piede, non cade verso l'interno."
       ],
       errors: [
-        { e: "Bacino che cade", fix: "Tempo più corto o un appoggio più alto." },
-        { e: "Fiato trattenuto", fix: "Respira corto e regolare, conta a voce alta." }
+        { e: "Busto che si inclina", fix: "Meno carico e meno altezza: conta il bacino fermo." },
+        { e: "Punta che ruota verso l'alto", fix: "Così lavora il flessore dell'anca: tieni la punta avanti." }
       ],
-      dose: { sets: 3, work: 30, rest: 30 },
+      dose: { sets: 3, reps: 12, rest: 45, perSide: true },
+      safety: "Quando lavora la gamba sana, l'operata fa da appoggio: se il ginocchio trema, tieni la mano al telaio e abbassa il carico.",
       levels: [
-        { name: "Mani sulla pedana", text: "Braccia tese e corpo inclinato: più facile." },
-        { name: "A terra", text: "Plank classico sugli avambracci.", dose: { sets: 3, work: 40, rest: 30 } },
-        { name: "Piedi sulla pedana", text: "Piedi rialzati: più carico su addome e spalle." },
-        { name: "Tocchi alla spalla", text: "Sulle mani, piedi sulla pedana: tocchi alternati alla spalla opposta.", dose: { sets: 3, work: 40, rest: 40 } }
+        { name: "Carico leggero, mano al telaio", text: "Il peso più basso del pacco." },
+        { name: "Tenuta fuori", text: "2 secondi fermo con la gamba aperta.", dose: { sets: 3, reps: 10, rest: 45, perSide: true } },
+        { name: "Senza mano", text: "Mano sul fianco: l'appoggio lavora per l'equilibrio.", phase: 2 },
+        { name: "Carico medio senza mano", text: "5 kg in più, stesso controllo.", dose: { sets: 4, reps: 10, rest: 60, perSide: true }, phase: 2 }
       ],
-      martial: "Un addome rigido regge i colpi al corpo e porta la forza delle gambe nei pugni."
+      martial: "La camera del calcio laterale e la gamba d'appoggio che non cede: il medio gluteo serve a tutte e due."
+    },
+    {
+      id: "un-curl-gamba", area: "legs", gear: "unica", name: "Flessione della gamba al cavo",
+      goal: "Flessori del ginocchio forti: aiutano il legamento nuovo a frenare la tibia che scivola avanti nelle spinte e nelle torsioni.",
+      how: "Cavigliera agganciata al cavo basso, in piedi di fronte all'Unica con le mani al telaio: porti il tallone verso il sedere con la coscia ferma.",
+      steps: [
+        "Cavigliera alla caviglia dell'operata, gancio basso, carico leggero. In piedi di fronte alla macchina, un passo indietro, mani al telaio.",
+        "Peso sulla gamba sana, coscia dell'operata dritta sotto l'anca.",
+        "Piega il ginocchio fino a 90° portando il tallone verso il sedere, in 2 secondi.",
+        "Scendi in 3 secondi fino a gamba quasi dritta. Poi l'altra gamba."
+      ],
+      cues: [
+        "La coscia non va avanti: si muove solo la gamba sotto il ginocchio.",
+        "Lento in discesa: è lì che i flessori lavorano di più.",
+        "Pancia contratta, schiena ferma."
+      ],
+      errors: [
+        { e: "Anca che si piega e coscia che va avanti", fix: "Meno carico: la coscia resta in linea con il busto." },
+        { e: "Crampo dietro la coscia", fix: "Fermati, allunga e riprendi con meno ripetizioni." }
+      ],
+      dose: { sets: 3, reps: 12, rest: 60, perSide: true },
+      safety: "Con l'innesto dai flessori parti dal carico più basso e sali solo se non senti tirare dove è stato preso il tendine.",
+      levels: [
+        { name: "Carico leggero", text: "Il peso più basso del pacco." },
+        { name: "Carico medio", text: "5 kg in più, stesso ritmo.", dose: { sets: 3, reps: 10, rest: 60, perSide: true } },
+        { name: "Discesa lenta", text: "Discesa in 4 secondi.", dose: { sets: 3, reps: 8, rest: 75, perSide: true }, phase: 3 },
+        { name: "Carico pesante", text: "Il carico con cui fai 6–8 ripetizioni pulite.", dose: { sets: 4, reps: "6–8", rest: 90, perSide: true }, phase: 3 }
+      ],
+      martial: "I flessori chiudono le gambe nelle prese a terra e frenano la gamba dopo il calcio: senza, il ginocchio si scarica in iperestensione."
+    },
+    {
+      id: "un-chest", area: "upper", gear: "unica", name: "Chest press all'Unica",
+      goal: "Petto, spalle e tricipiti con un carico che sale di 5 kg alla volta, seduto e con le gambe ferme.",
+      how: "Seduto con la schiena allo schienale, spingi le maniglie in avanti fino a braccia quasi tese e torni lento.",
+      steps: [
+        "Regola il sedile: le maniglie sono all'altezza del petto, a metà tra spalle e capezzoli.",
+        "Schiena e testa allo schienale, piedi a terra, scapole strette indietro.",
+        "Spingi in avanti in 1–2 secondi fino a braccia quasi tese, senza staccare le spalle.",
+        "Torna in 3 secondi finché i pesi quasi si toccano, poi la ripetizione dopo."
+      ],
+      cues: [
+        "Gomiti a 45° dal busto, non aperti a T.",
+        "Le ultime 2 ripetizioni dure: il carico giusto è quello.",
+        "Espira quando spingi."
+      ],
+      errors: [
+        { e: "Spalle che si staccano dallo schienale", fix: "Scapole indietro e in basso, carico più basso." },
+        { e: "Pesi che sbattono in fondo", fix: "Discesa in 3 secondi contati." }
+      ],
+      dose: { sets: 3, reps: "12–15", rest: 75 },
+      levels: [
+        { name: "Carico leggero", text: "Per imparare il movimento." },
+        { name: "Carico medio", text: "Le ultime 2 ripetizioni dure.", dose: { sets: 3, reps: "10–12", rest: 90 } },
+        { name: "Carico pesante", text: "Il carico con cui fai 6–10 ripetizioni.", dose: { sets: 4, reps: "6–10", rest: 120 } },
+        { name: "Discesa lenta", text: "Discesa in 4 secondi, una pausa a braccia piegate.", dose: { sets: 4, reps: 8, rest: 120 } }
+      ],
+      martial: "Il diretto parte dal petto e dai tricipiti: spinta forte, pugni che arrivano fino in fondo."
+    },
+    {
+      id: "un-row", area: "upper", gear: "unica", name: "Rematore all'Unica",
+      goal: "Schiena alta e dorsali che tengono le spalle indietro: il contrappeso di tutti i pugni e le prese.",
+      how: "Seduto di fronte al pacco pesi con il petto all'appoggio, tiri le maniglie verso il petto stringendo le scapole.",
+      steps: [
+        "Seduto di fronte alla macchina, petto all'appoggio, braccia tese verso le maniglie.",
+        "Prima stringi le scapole indietro, poi piega i gomiti.",
+        "Tira le maniglie verso il petto con i gomiti vicini al busto, in 1–2 secondi.",
+        "Un attimo fermo, poi torna in 2–3 secondi fino a braccia tese."
+      ],
+      cues: [
+        "Il petto resta sull'appoggio: niente slancio con la schiena.",
+        "Pensa a portare i gomiti dietro, non le mani.",
+        "Spalle basse, lontane dalle orecchie."
+      ],
+      errors: [
+        { e: "Busto che va indietro", fix: "Carico più basso: si muovono solo le braccia e le scapole." },
+        { e: "Spalle che salgono", fix: "Spingi le spalle in basso prima di tirare." }
+      ],
+      dose: { sets: 3, reps: "12–15", rest: 75 },
+      levels: [
+        { name: "Carico leggero", text: "Per imparare il movimento." },
+        { name: "Carico medio", text: "Le ultime 2 ripetizioni dure.", dose: { sets: 3, reps: "10–12", rest: 90 } },
+        { name: "Carico pesante", text: "Il carico con cui fai 6–10 ripetizioni.", dose: { sets: 4, reps: "6–10", rest: 120 } },
+        { name: "Pausa al petto", text: "2 secondi fermo con le maniglie al petto.", dose: { sets: 4, reps: 8, rest: 120 } }
+      ],
+      martial: "Spalle forti dietro riportano indietro il pugno veloce come è partito e reggono le prese nel clinch."
+    },
+    {
+      id: "un-shoulder", area: "upper", gear: "unica", name: "Shoulder press all'Unica",
+      goal: "Spalle e tricipiti forti per tenere la guardia alta per tutto il round.",
+      how: "Seduto con la schiena allo schienale, spingi le maniglie dall'altezza delle spalle verso l'alto.",
+      steps: [
+        "Regola il sedile: le maniglie partono all'altezza delle spalle.",
+        "Schiena allo schienale, pancia contratta, piedi a terra.",
+        "Spingi in alto in 1–2 secondi senza inarcare la schiena.",
+        "Scendi in 3 secondi fino all'altezza del mento."
+      ],
+      cues: [
+        "Costole giù: la schiena resta appoggiata.",
+        "Gomiti un po' davanti al corpo, non aperti del tutto.",
+        "Fermati se senti pizzicare la spalla in alto."
+      ],
+      errors: [
+        { e: "Schiena inarcata", fix: "Meno carico e pancia contratta." },
+        { e: "Collo che si incassa", fix: "Spalle lontane dalle orecchie anche in alto." }
+      ],
+      dose: { sets: 3, reps: "10–12", rest: 75 },
+      levels: [
+        { name: "Carico leggero", text: "Per imparare il movimento.", dose: { sets: 3, reps: "12–15", rest: 75 } },
+        { name: "Carico medio", text: "Le ultime 2 ripetizioni dure." },
+        { name: "Carico pesante", text: "Il carico con cui fai 6–10 ripetizioni.", dose: { sets: 4, reps: "6–10", rest: 120 } }
+      ],
+      martial: "Le braccia stanche abbassano la guardia: spalle forti la tengono su fino alla fine."
+    },
+    {
+      id: "un-lat", area: "upper", gear: "unica", name: "Lat machine all'Unica",
+      goal: "I dorsali, i muscoli più grandi della parte alta: tirano nelle prese e stabilizzano le spalle.",
+      how: "Seduto di fronte alla macchina con la barra al gancio alto, la tiri fino al petto alto e la riporti su lenta.",
+      steps: [
+        "Barra al gancio alto, presa poco più larga delle spalle, seduto di fronte al pacco pesi.",
+        "Petto alto e busto appena indietro, braccia tese.",
+        "Tira la barra fino al petto alto portando i gomiti giù e indietro.",
+        "Riporta su in 3 secondi fino a braccia tese, senza farti tirare su dalle spalle."
+      ],
+      cues: [
+        "Tira con i gomiti, le mani sono solo ganci.",
+        "Mai dietro la testa: sempre davanti, al petto.",
+        "Spalle basse all'inizio di ogni ripetizione."
+      ],
+      errors: [
+        { e: "Slancio con il busto", fix: "Busto fermo, carico più basso." },
+        { e: "Barra che non arriva al petto", fix: "Togli 5 kg finché arrivi giù." }
+      ],
+      dose: { sets: 3, reps: "12–15", rest: 75 },
+      levels: [
+        { name: "Carico leggero", text: "Per imparare il movimento." },
+        { name: "Carico medio", text: "Le ultime 2 ripetizioni dure.", dose: { sets: 3, reps: "10–12", rest: 90 } },
+        { name: "Presa inversa", text: "Palmi verso di te, presa alla larghezza delle spalle: più bicipiti.", dose: { sets: 3, reps: "8–12", rest: 90 } },
+        { name: "Carico pesante", text: "Il carico con cui fai 6–10 ripetizioni.", dose: { sets: 4, reps: "6–10", rest: 120 } }
+      ],
+      martial: "Tirare l'avversario dentro la presa, controllare il braccio, rialzarsi: sono tutti dorsali."
+    },
+    {
+      id: "un-taglio", area: "core", gear: "unica", name: "Taglio dal basso al cavo",
+      goal: "La rotazione del busto con un carico: addome obliquo e fianchi che portano la forza dalle gambe ai pugni.",
+      how: "Maniglia al gancio basso, di fianco alla macchina: tiri la maniglia in diagonale dal basso, vicino alla macchina, fino sopra la spalla opposta ruotando il busto, con i piedi fermi.",
+      steps: [
+        "Maniglia al gancio basso, carico leggero. Di fianco all'Unica, piedi larghi, mani unite sulla maniglia vicino al ginocchio dalla parte della macchina.",
+        "Ginocchia morbide che guardano avanti, braccia quasi tese.",
+        "Tira in diagonale fino sopra la spalla lontana ruotando busto e bacino; i piedi restano fermi.",
+        "Torna in 2 secondi frenando la rotazione. Poi l'altro lato."
+      ],
+      cues: [
+        "Ruotano busto e bacino, non il ginocchio: piedi fermi a terra.",
+        "Braccia lunghe: la forza viene dal tronco.",
+        "Sguardo che segue le mani."
+      ],
+      errors: [
+        { e: "Ginocchio che si gira con il busto", fix: "Piedi più larghi e punte avanti; al primo livello si fa da seduti." },
+        { e: "Tirare con le braccia", fix: "Gomiti quasi tesi: la maniglia la porta il busto che gira." }
+      ],
+      dose: { sets: 3, reps: 10, rest: 45, perSide: true },
+      safety: "Niente perni sul piede: in piedi si fa con i piedi fermi. Al primo livello si fa seduti su una sedia di fianco alla macchina, senza carico sul ginocchio.",
+      levels: [
+        { name: "Da seduto", text: "Seduto di fianco alla macchina: ruota solo il busto." },
+        { name: "In piedi, piedi fermi", text: "Piedi larghi, ginocchia morbide, rotazione dal tronco.", phase: 2 },
+        { name: "In piedi, carico medio", text: "5 kg in più, ritorno in 3 secondi.", dose: { sets: 3, reps: 8, rest: 60, perSide: true }, phase: 2 },
+        { name: "Esplosivo", text: "Su veloce, giù lento: come il gancio.", dose: { sets: 4, reps: 6, rest: 60, perSide: true }, phase: 3 }
+      ],
+      martial: "Il gancio, il montante e il circolare nascono dalla rotazione del tronco: qui la alleni con un carico, a piedi fermi."
     },
 
     /* ------------------------------------------------------------------ PARTE ALTA */
@@ -1892,14 +2041,15 @@
   // Le sessioni di ogni fase (id degli esercizi, in ordine).
   const SESSIONS = {
     ext: ["prono-appeso", "tallone-rialzo", "arco-corto"],
+    // la scheda con la Technogym Unica e il tapis roulant (senza Unica: SESSIONS_BASE)
     legs: {
-      1: ["slr", "sedia", "muro", "ponte", "polpacci", "abduzione", "equilibrio"],
-      2: ["sedia", "estensione-seduto", "step-up", "split-squat", "stacco-rumeno", "curl-scivolato", "step-down", "polpacci", "stella"],
-      3: ["pogo", "atterraggio", "sedia", "split-squat", "estensione-seduto", "stacco-rumeno", "step-down", "corsa"],
-      4: ["agilita", "salto-una-gamba", "sedia", "split-squat", "stacco-rumeno", "estensione-seduto", "curl-scivolato", "corsa"]
+      1: ["tm-cammino", "slr", "un-legext", "sedia", "ponte", "un-abduzione", "polpacci", "equilibrio"],
+      2: ["tm-indietro", "sedia", "un-legext", "step-up", "split-squat", "stacco-rumeno", "un-curl-gamba", "step-down", "stella"],
+      3: ["pogo", "atterraggio", "sedia", "split-squat", "un-legext", "stacco-rumeno", "step-down", "tm-laterale", "corsa"],
+      4: ["agilita", "salto-una-gamba", "sedia", "split-squat", "stacco-rumeno", "un-legext", "un-curl-gamba", "tm-round"]
     },
-    upperA: ["floor-press", "rematore", "lento", "curl", "tricipiti", "contadino", "dead-bug"],
-    upperB: ["piegamenti", "rematore-tavolo", "pullover", "alzate-laterali", "ytw", "plank-laterale", "hollow"],
+    upperA: ["un-chest", "un-row", "un-shoulder", "curl", "tricipiti", "contadino", "dead-bug", "tm-salita"],
+    upperB: ["piegamenti", "un-lat", "alzate-laterali", "ytw", "un-taglio", "plank-laterale", "hollow", "tm-round"],
     // Estensione e calci: allungamenti a ginocchio dritto e slanci lenti, ogni giorno dopo l'allenamento
     kick: {
       1: ["polpaccio-muro", "femorali-rialzo", "estensione-attiva", "gambe-muro-v", "flessori-anca", "slancio-frontale", "slancio-laterale"],
@@ -1912,25 +2062,30 @@
       2: ["shadow-fermo", "colpi-equilibrio", "calci-rallentatore", "passi-guardia"],
       3: ["shadow-movimento", "corda", "calci-lenti"],
       4: ["shadow-movimento", "calci-lenti", "sparring"]
-    },
-    // Tapis e tutto il corpo: blocchi sul nastro alternati a esercizi accanto al tapis spento.
-    // Con il tapis la corsa a intervalli si fa qui e non nella sessione delle gambe.
-    tapis: {
-      1: ["tm-cammino", "tm-piegamenti", "tm-salita", "rematore", "tm-indietro", "tm-plank"],
-      2: ["tm-salita", "tm-piegamenti", "tm-indietro", "rematore", "tm-laterale", "tm-round", "tm-plank"],
-      3: ["tm-zaino", "tm-piegamenti", "tm-laterale", "rematore", "corsa", "tm-plank"],
-      4: ["tm-round", "tm-piegamenti", "tm-laterale", "rematore", "tm-zaino", "tm-plank"]
     }
+  };
+
+  // La scheda senza la Technogym Unica: manubri, sedia, gradino e corpo libero (con il tapis dove serve).
+  const SESSIONS_BASE = {
+    legs: {
+      1: ["tm-cammino", "slr", "sedia", "muro", "ponte", "polpacci", "abduzione", "equilibrio"],
+      2: ["tm-indietro", "sedia", "estensione-seduto", "step-up", "split-squat", "stacco-rumeno", "curl-scivolato", "step-down", "stella"],
+      3: ["pogo", "atterraggio", "sedia", "split-squat", "estensione-seduto", "stacco-rumeno", "step-down", "tm-laterale", "corsa"],
+      4: ["agilita", "salto-una-gamba", "sedia", "split-squat", "stacco-rumeno", "estensione-seduto", "curl-scivolato", "tm-round"]
+    },
+    upperA: ["floor-press", "rematore", "lento", "curl", "tricipiti", "contadino", "dead-bug", "tm-salita"],
+    upperB: ["piegamenti", "rematore-tavolo", "pullover", "alzate-laterali", "ytw", "plank-laterale", "hollow", "tm-round"]
   };
 
   const SESSION_INFO = {
     ext: { label: "Routine di estensione", short: "Estensione", minutes: 12 },
     kick: { label: "Estensione e calci", short: "Calci", minutes: 25 },
-    legs: { label: "Gambe e tecnica", short: "Gambe", minutes: 45 },
-    upperA: { label: "Parte alta A e tecnica", short: "Parte alta A", minutes: 40 },
-    upperB: { label: "Parte alta B e tecnica", short: "Parte alta B", minutes: 40 },
-    tapis: { label: "Tapis e tutto il corpo", short: "Tapis", minutes: 50 },
-    martial: { label: "Solo tecnica marziale", short: "Tecnica", minutes: 12 }
+    legs: { label: "Gambe e tecnica", short: "Gambe", minutes: 55 },
+    upperA: { label: "Parte alta A e tecnica", short: "Parte alta A", minutes: 50 },
+    upperB: { label: "Parte alta B e tecnica", short: "Parte alta B", minutes: 50 },
+    martial: { label: "Solo tecnica marziale", short: "Tecnica", minutes: 12 },
+    // vecchia sessione a parte del tapis (dicembre 2026): resta solo nello storico, non si sceglie piu'
+    tapis: { label: "Tapis e tutto il corpo", short: "Tapis", minutes: 50, old: true }
   };
 
   /*
@@ -2033,6 +2188,7 @@
     jones: { label: "Jones AM, Doust JH. A 1% treadmill grade most accurately reflects the energetic cost of outdoor running. J Sports Sci 1996;14(4):321–327.", url: "https://pubmed.ncbi.nlm.nih.gov/8887211/" },
     rambaud: { label: "Rambaud AJM, Ardern CL, Thoreux P, Regnaux JP, Edouard P. Criteria for return to running after anterior cruciate ligament reconstruction: a scoping review. Br J Sports Med 2018;52(22):1437–1444.", url: "https://pubmed.ncbi.nlm.nih.gov/29720478/" },
     vasconcelos: { label: "Vasconcelos BB, Protzen GV, Galliano LM, Kirk C, Del Vecchio FB. Effects of high-intensity interval training in combat sports: a systematic review with meta-analysis. J Strength Cond Res 2020;34(3):888–900.", url: "https://pubmed.ncbi.nlm.nih.gov/31904713/" },
+    technogym: { label: "Technogym. Unica, la multistazione per la casa: scheda del prodotto (pacco pesi da 5 a 90 kg a passi di 5 kg, ganci alto e basso, cavigliera, più di 50 esercizi).", url: "https://www.technogym.com/it-IT/product/unica_M310.html" },
     who: { label: "Bull FC e colleghi. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54(24):1451–1462.", url: "https://bjsm.bmj.com/content/54/24/1451" }
   };
 
@@ -2124,15 +2280,15 @@
     },
     {
       id: "tutto-corpo",
-      title: "Tutto il corpo con una macchina sola",
-      lead: "Il tapis fa lavorare gambe e fiato; spento, il suo telaio diventa la panca per la parte alta.",
+      title: "Tutto il corpo con l'Unica e il tapis",
+      lead: "L'Unica dà un carico che sale di 5 kg alla volta per gambe, petto, schiena e spalle; il tapis entra nella scheda dove serve: per scaldarsi, per rieducare il passo e per il fiato.",
       body: [
-        "La sessione «Tapis e tutto il corpo» alterna blocchi sul nastro (camminata, salita, all'indietro, di lato, round) a esercizi accanto al tapis spento: piegamenti con le mani sui corrimano o sulla pedana, rematore con la mano sul corrimano, plank. In 45–50 minuti lavorano gambe, schiena, petto, spalle, addome e cuore, con il ginocchio sempre sotto controllo. Nella settimana si alterna con gambe e parte alta: gambe, parte alta, tapis, e di nuovo.",
-        "Per la salute l'Organizzazione mondiale della sanità consiglia agli adulti 150–300 minuti a settimana di attività moderata (o 75–150 di attività intensa) e almeno due giorni di esercizi di forza (Bull 2020): due sessioni al tapis e le altre del piano li superano.",
-        "Per le arti marziali conta il fiato dei round. Nella meta-analisi di Vasconcelos (2020) gli allenamenti a intervalli intensi hanno alzato il massimo consumo di ossigeno sia negli sport di colpi sia nella lotta. Il «Round sul tapis» parte in camminata in salita e arriva agli scatti solo in fase 4.",
-        "Sicurezza: clip della chiave sempre agganciata quando il nastro si muove; si sale e si scende dalle pedane con il nastro lento; per gli esercizi accanto al tapis, motore spento e chiave tolta, e mani e piedi solo sulle parti fisse, mai sul nastro."
+        "Nella scheda l'Unica prende il posto dei manubri dove lavora meglio: leg extension per il quadricipite dell'operata (da 90° a 45° all'inizio, poi tutto l'arco, poi una gamba alla volta), apertura laterale e flessione della gamba al cavo con la cavigliera, chest press, rematore, shoulder press, lat machine e il taglio dal basso al cavo per la rotazione del tronco. Restano gli esercizi a corpo libero che allenano l'appoggio: seduto-in piedi, affondi, gradino, equilibrio.",
+        "Il tapis sta dentro le sessioni, non a parte: nella sessione delle gambe apre con la camminata di rieducazione (fase 1) o all'indietro (fase 2), poi porta i passi laterali e la corsa (fase 3) e i round in salita (fase 4); nelle sessioni della parte alta chiude con la camminata in salita o i round in camminata, senza impatto, così le gambe restano fresche per il giorno dopo.",
+        "Per la salute l'Organizzazione mondiale della sanità consiglia agli adulti 150–300 minuti a settimana di attività moderata (o 75–150 di attività intensa) e almeno due giorni di esercizi di forza (Bull 2020): con questa scheda li superi. Per le arti marziali, nella meta-analisi di Vasconcelos (2020) gli allenamenti a intervalli intensi hanno alzato il massimo consumo di ossigeno sia negli sport di colpi sia nella lotta.",
+        "Sicurezza. Unica: regola sedile e leve prima di caricare, parti dal peso più basso, mani lontane dal pacco pesi e dai cavi in movimento. Tapis: clip della chiave sempre agganciata, si sale e si scende dalle pedane con il nastro lento, mai in discesa. Se una delle due macchine non c'è, in «Perché» lo dici e la scheda torna ai manubri o alla corsa fuori."
       ],
-      sources: ["who", "vasconcelos", "schoenfeld"]
+      sources: ["technogym", "moon", "perriman", "who", "vasconcelos", "schoenfeld"]
     },
     {
       id: "segnali",
@@ -2180,8 +2336,9 @@
     "calci-rallentatore": { frusta: 3, alti: 1, aperti: 1, appoggio: 1 }, "calci-lenti": { frusta: 2, appoggio: 2, aperti: 1 },
     "sparring": { guardia: 2, appoggio: 1, potenza: 1 },
     "tm-cammino": { appoggio: 2, frusta: 1 }, "tm-salita": { potenza: 2, appoggio: 1 }, "tm-indietro": { frusta: 2, potenza: 1, appoggio: 1 },
-    "tm-laterale": { appoggio: 2, aperti: 1, potenza: 1 }, "tm-zaino": { potenza: 2, guardia: 2, appoggio: 1 }, "tm-round": { potenza: 2, appoggio: 1, guardia: 1 },
-    "tm-piegamenti": { guardia: 3 }, "tm-plank": { guardia: 2, frusta: 1 }
+    "tm-laterale": { appoggio: 2, aperti: 1, potenza: 1 }, "tm-round": { potenza: 2, appoggio: 1, guardia: 1 },
+    "un-legext": { frusta: 3 }, "un-abduzione": { appoggio: 2, aperti: 2 }, "un-curl-gamba": { frusta: 1, potenza: 1 },
+    "un-chest": { guardia: 3 }, "un-row": { guardia: 2 }, "un-shoulder": { guardia: 2 }, "un-lat": { guardia: 2 }, "un-taglio": { guardia: 2, potenza: 2 }
   };
   EXERCISES.forEach((e) => { e.builds = BUILDS[e.id] || {}; });
   // gli stili della Difesa (stessi id di defense/martial-data.js)
@@ -2197,5 +2354,5 @@
     systema: { mine: "il tuo systema", name: "Systema", needs: { alti: 0, aperti: 1, frusta: 0, appoggio: 2, potenza: 1, guardia: 2 }, text: "Nel systema contano rilassamento, equilibrio e movimento morbido: gambe stabili e tronco forte." }
   };
 
-  return { AREAS, PHASES, GATES, GRAFTS, FLEX, EXERCISES, SESSIONS, SESSION_INFO, TESTS, SOURCES, LESSONS, MA_GOALS, STYLE_NEEDS };
+  return { AREAS, PHASES, GATES, GRAFTS, FLEX, EXERCISES, SESSIONS, SESSIONS_BASE, SESSION_INFO, TESTS, SOURCES, LESSONS, MA_GOALS, STYLE_NEEDS };
 });

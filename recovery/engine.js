@@ -9,10 +9,11 @@
  *    sessione (gambe o parte alta, mai gambe due giorni di fila) con il blocco di tecnica marziale
  *    della fase, la routine «Estensione e calci» (allungamenti a ginocchio dritto e slanci lenti:
  *    estensione e flessibilita' per i calci insieme), test della settimana.
- *  - Tapis roulant (prefs.tm: c'e' o no, velocita' e pendenza massime): la sessione «Tapis e tutto
- *    il corpo» entra nella rotazione gambe -> parte alta -> tapis; la corsa a intervalli passa al
- *    tapis; velocita' e pendenza di ogni livello non superano quelle della macchina; il giorno
- *    giallo i livelli con impatto tornano alla versione in camminata, il rosso niente tapis.
+ *  - Attrezzatura (prefs.unica, prefs.tm): con la Technogym Unica la scheda usa le sue stazioni
+ *    (D.SESSIONS), senza torna ai manubri (D.SESSIONS_BASE). Il tapis sta dentro le sessioni dove
+ *    serve: velocita' e pendenza di ogni livello non superano quelle della macchina; senza tapis
+ *    la corsa si fa fuori, i round diventano corsa (solo nelle gambe) e il resto si toglie. Nella
+ *    parte alta e il giorno giallo i livelli con impatto tornano alla camminata; rosso: niente nastro.
  *  - Livelli degli esercizi: due «facile» di fila = livello su; «dolore» = livello giu'.
  *  - Fase dai test (criteri MOON e Grindem) con date minime dall'intervento.
  *  - Profilo a esagono (Estensione, Forza gambe, Parte alta, Controllo, Costanza, Tecnica
@@ -83,6 +84,7 @@
     if (!isObj(lab.prefs)) lab.prefs = {};
     lab.prefs.sound = lab.prefs.sound !== false;
     lab.prefs.styles = Array.isArray(lab.prefs.styles) ? [...new Set(lab.prefs.styles.filter((id) => D.STYLE_NEEDS[id]))].slice(0, 9) : [];
+    lab.prefs.unica = lab.prefs.unica !== false;
     const tm = isObj(lab.prefs.tm) ? lab.prefs.tm : {};
     lab.prefs.tm = {
       on: tm.on !== false,
@@ -163,7 +165,9 @@
     return D.GATES.map((g) => ({ ...g, date: dateAfterMonths(lab, g.months), open: m >= g.months }));
   }
 
-  /* ------------------------------------------------------------ tapis roulant */
+  /* ------------------------------------------------------------ attrezzatura: Unica e tapis */
+  function unicaOn(lab) { return !(lab && lab.prefs && lab.prefs.unica === false); }
+  function setUnica(lab, on) { lab.prefs.unica = on !== false; return { ok: true }; }
   function tmPrefs(lab) { return (lab && lab.prefs && isObj(lab.prefs.tm)) ? lab.prefs.tm : { on: false, kmh: null, inc: null }; }
   function tmOn(lab) { return !!tmPrefs(lab).on; }
   // Velocita' e pendenza massime; vuoto = non lo so ancora (nessun limite). on: false = niente tapis.
@@ -209,8 +213,6 @@
     return `${span(t.kmh, " km/h")}, ${inc}`;
   }
   function tmRestLine(t) { return t && t.rest ? `cammina a ${dec(t.rest.kmh)} km/h, stessa pendenza` : ""; }
-  // Esercizi che con il tapis si fanno nella sessione del tapis e non in quella delle gambe
-  const TM_MOVED = ["corsa"];
 
   /* ------------------------------------------------------------ controllo del giorno */
   function checkIn(lab, data, now = Date.now()) {
@@ -394,7 +396,7 @@
     return heel === 0 ? 0 : 1;
   }
   const STRETCH = ["ext", "kick"];
-  const TRAINING = ["legs", "upperA", "upperB", "tapis"];
+  const TRAINING = ["legs", "upperA", "upperB"];
 
   // La sessione consigliata oggi: gambe se ieri non le hai fatte e il ginocchio lo permette, altrimenti parte alta (A e B alternate).
   function suggest(lab, now = Date.now()) {
@@ -410,13 +412,6 @@
     if (week >= 6) return { kind: "rest", done: false, reason: "Sei giorni di fila: oggi riposo attivo, 20–30 minuti di camminata e la routine di estensione." };
     if (r && r.level === "rosso") return { kind: upper, done: false, reason: "Ginocchio da far riposare: oggi parte alta e tecnica da fermo." };
     if (legsYesterday) return { kind: upper, done: false, reason: "Ieri gambe: oggi parte alta, così le gambe recuperano." };
-    if (tmOn(lab)) {
-      // con il tapis la rotazione e' gambe -> parte alta -> tapis
-      const last = [...lab.sessions].reverse().find((s) => TRAINING.includes(s.kind) && dayKey(s.t) !== today);
-      if (last && last.kind === "legs") return { kind: upper, done: false, reason: "Ultimo allenamento: gambe. Oggi parte alta, poi il tapis." };
-      if (last && (last.kind === "upperA" || last.kind === "upperB")) return { kind: "tapis", done: false, reason: "Dopo la parte alta tocca al tapis: gambe senza impatto, fiato e tutto il corpo." };
-      if (last && last.kind === "tapis") return { kind: "legs", done: false, reason: "Dopo il tapis tocca alle gambe." };
-    }
     return { kind: "legs", done: false, reason: "Oggi tocca alle gambe." };
   }
 
@@ -428,30 +423,37 @@
     let ids;
     if (kind === "ext") ids = D.SESSIONS.ext.slice();
     else if (kind === "kick") ids = D.SESSIONS.kick[ph].slice();
-    else if (kind === "legs") ids = D.SESSIONS.legs[ph].slice();
-    else if (kind === "upperA" || kind === "upperB") ids = D.SESSIONS[kind].slice();
-    else if (kind === "tapis") ids = tmOn(lab) ? D.SESSIONS.tapis[ph].slice() : [];
-    else ids = [];
-    // con il tapis la corsa a intervalli si fa li' (se la macchina arriva alla velocita' della corsa)
-    if (kind === "legs" && tmOn(lab)) ids = ids.filter((id) => !(TM_MOVED.includes(id) && tmFits(lab, EX.get(id).levels[0])));
-    // nel tapis, niente esercizi che questa macchina non riesce a fare nemmeno al primo livello
-    if (kind === "tapis") ids = ids.filter((id) => tmFits(lab, EX.get(id).levels[0]));
-    if (!STRETCH.includes(kind) && kind !== "tapis") ids = ids.concat(D.SESSIONS.martial[ph]);
+    else if (kind === "legs" || kind === "upperA" || kind === "upperB") {
+      const plan = unicaOn(lab) ? D.SESSIONS : D.SESSIONS_BASE; // con l'Unica o con i manubri
+      ids = (kind === "legs" ? plan.legs[ph] : plan[kind]).slice();
+    } else ids = [];
+    // il nastro: senza tapis (o se non arriva al primo livello) la corsa si fa fuori,
+    // i round diventano corsa nella sessione delle gambe, il resto si toglie
+    ids = ids.reduce((out, id) => {
+      const e = EX.get(id);
+      if (!e.belt || onTreadmill(lab, e) || e.outdoor) out.push(id);
+      else if (kind === "legs" && e.noTm && !ids.includes(e.noTm) && !out.includes(e.noTm)) out.push(e.noTm);
+      return out;
+    }, []);
+    const upper = kind === "upperA" || kind === "upperB";
+    if (!STRETCH.includes(kind)) ids = ids.concat(D.SESSIONS.martial[ph]);
     if (kind === "martial") ids = D.SESSIONS.martial[ph].slice();
     // ginocchio giallo o rosso: niente impatto; rosso: tecnica solo da fermo e da seduto, niente slanci
     if (light || red) ids = ids.filter((id) => !EX.get(id).impact);
     if (red) ids = ids.filter((id) => EX.get(id).area !== "martial" || (D.SESSIONS.martial[1].includes(id) && !STANDING_KICKS.includes(id)));
     if (red && kind === "martial") ids = D.SESSIONS.martial[1].filter((id) => !STANDING_KICKS.includes(id));
     if (red && kind === "kick") ids = ids.filter((id) => !STANDING_KICKS.includes(id));
-    if (red && (kind === "legs" || kind === "tapis")) ids = [];
+    if (red && kind === "legs") ids = [];
+    if (red) ids = ids.filter((id) => !EX.get(id).belt); // rosso: niente nastro, nemmeno in camminata
     const items = ids.map((id) => {
       const e = EX.get(id);
       let lv = levelOf(lab, id, ph, now);
       if (red && e.area === "ext") lv = Math.min(lv, id === "arco-corto" ? 0 : 1); // senza pesi
-      // giallo o rosso: i livelli con impatto tornano a quello in camminata
-      if (light || red) while (lv > 0 && e.levels[lv].impact) lv -= 1;
+      // giallo, rosso o parte alta: i livelli con impatto tornano a quello in camminata
+      // (la corsa e gli scatti si fanno nella sessione delle gambe, a giorni alterni)
+      if (light || red || upper) while (lv > 0 && e.levels[lv].impact) lv -= 1;
       return { id, lv, dose: doseOf(e, lv, light) };
-    }).filter((x) => !((light || red) && EX.get(x.id).levels[x.lv].impact));
+    }).filter((x) => !((light || red || upper) && EX.get(x.id).levels[x.lv].impact));
     return { kind, phase: ph, light: !!light, red: !!red, items };
   }
 
@@ -563,7 +565,7 @@
   const LSI_MAP = [[40, 25], [60, 45], [70, 58], [80, 70], [90, 84], [100, 95]];
   function avg(xs) { const v = xs.filter(num); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
   function levelProgress(lab, area, now) {
-    const ids = D.EXERCISES.filter((e) => e.area === area && !e.impact).map((e) => e.id);
+    const ids = D.EXERCISES.filter((e) => e.area === area && !e.impact && !e.belt).map((e) => e.id);
     return avg(ids.map((id) => { const e = EX.get(id); return (lab.levels[id] || 0) / Math.max(1, e.levels.length - 1); }));
   }
 
@@ -712,7 +714,7 @@
   return {
     VERSION, DATA: D, EX, TEST, RATINGS, TM_LIMITS,
     ensure, configured, setSetup, monthsSince, dateAfterMonths, gates, surgeryTime,
-    tmOn, setTreadmill, tmFits, onTreadmill, tmOf, tmLine, tmRestLine,
+    unicaOn, setUnica, tmOn, setTreadmill, tmFits, onTreadmill, tmOf, tmLine, tmRestLine,
     checkIn, todayCheck, readiness, readinessOf,
     lsi, latest, latestValue, latestLsi, recordTest, testDue, lastTestTime, criteriaFor, phaseInfo, phase,
     maxLevel, levelOf, setLevel, doseOf, doseText,

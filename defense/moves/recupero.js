@@ -1,7 +1,8 @@
 /*
  * Progetto A - Difesa: movimenti dell'omino per il Recupero del ginocchio (prefisso "rec.").
  * La gamba operata nelle dimostrazioni e' la destra ("r", evidenziata quando lavora).
- * Oggetti in scena (defense/figure3d.js, tipo "box"): letto, sedia, muro, gradino, tavolo, rotolo.
+ * Oggetti in scena (defense/figure3d.js, tipo "box"): letto, sedia, muro, gradino, tavolo, rotolo,
+ * tapis roulant (anche in pendenza) e la Technogym Unica (torre del pacco pesi, sedile, schienale).
  * Coordinate come in defense/moves.js: x avanti, y su, z a destra della figura.
  */
 (function (root) {
@@ -595,20 +596,6 @@
     };
     const TM_FLAT = treadmill(0);
     const TM_UP = treadmill(UP);
-    // Tapis di traverso davanti alla figura (spento), per piegamenti e plank: la pedana vicina parte da x0.
-    const tmAcross = (x0) => [
-      box(x0 + 0.62, x0 + 0.74, 0, BH + 0.01, -0.6, 0.78), // pedana lontana
-      box(x0 + 0.12, x0 + 0.62, 0, BH, -0.6, 0.78, { tone: "belt" }), // nastro
-      box(x0, x0 + 0.74, 0, 0.3, 0.78, 1.0, { noFrame: true }), // cofano
-      box(x0, x0 + 0.12, 0, BH + 0.01, -0.6, 0.78), // pedana vicina
-      box(x0 + 0.69, x0 + 0.74, 0.3, 1.22, 0.9, 0.95, { noFrame: true }),
-      box(x0 + 0.7, x0 + 0.74, 1.12, 1.16, 0.08, 0.95, { noFrame: true }),
-      box(x0, x0 + 0.05, 0.3, 1.22, 0.9, 0.95, { noFrame: true }),
-      box(x0, x0 + 0.04, 1.12, 1.16, 0.08, 0.95, { noFrame: true }), // corrimano vicino
-      box(x0 - 0.04, x0 + 0.78, 1.16, 1.32, 0.86, 1.0, { noFrame: true }) // console
-    ];
-    const TP_X = 0.24;
-    const TM_ACROSS = tmAcross(TP_X);
     const deckY = (x, rise) => BH + rise * Math.max(0, Math.min(1, (x - TX0) / (TX1 - TX0)));
     // porta una posa da terra al nastro (o sulle pedane, 1 cm piu' su): ogni piede alla sua altezza
     const onDeck = (b, rise = 0, plat = false) => {
@@ -705,11 +692,6 @@
       const sx = far ? -1 : 1;
       return b.hand("l", [-0.14 * sx, 1.15, z], "open").hand("r", [0.14 * sx, 1.15, z], "open").elbow("l", [-0.3 * sx, -1, 0]).elbow("r", [0.3 * sx, -1, 0]);
     };
-    // zaino: le mani tengono gli spallacci davanti al petto
-    const straps = (b) => b.handRel("l", 0.12, 0.02, -0.12, "fist").handRel("r", 0.12, 0.02, 0.12, "fist").elbow("l", [0, -1, -0.3]).elbow("r", [0, -1, 0.3]);
-    const ruckWalk = (ph) => straps(beltWalk(ph, UP, 0.1).lean(0.02));
-    const ruckPlat = () => straps(onPlatforms(UP));
-    const ruckHalf = () => straps(halfOn(UP));
 
     mv("rec.tmOn", "Clip agganciata, piedi sulle pedane, mani ai corrimano", [K(onPlatforms(), 400, 1300)], { props: TM_FLAT });
     mv("rec.tmStepOn", "Nastro lento: scendi sul nastro tenendo i corrimano", [K(onPlatforms(), 300, 200), K(halfOn().act("legr"), 600, 200), K(rails(beltWalk(0, 0, 0.02)).act("legl"), 600, 300)], { props: TM_FLAT });
@@ -729,39 +711,93 @@
     mv("rec.upOn", "In piedi sulle pedane, il nastro sale verso la console", [K(onPlatforms(UP), 400, 1300)], { props: TM_UP });
     mv("rec.upWalk", "In salita a braccia libere, busto appena avanti", [K(beltWalk(0, UP).act("legl", "legr"), 420, 60), K(beltWalk(1, UP).act("legl", "legr"), 420, 60), K(beltWalk(0, UP), 420, 60), K(beltWalk(1, UP), 420, 120)], { props: TM_UP });
     mv("rec.upSlow", "Passo corto e lento per finire", [K(beltWalk(0, UP, 0.07), 560, 120), K(beltWalk(1, UP, 0.07), 560, 120), K(beltWalk(0, UP, 0.07), 560, 120), K(beltWalk(1, UP, 0.07), 560, 200)], { props: TM_UP });
-    mv("rec.ruckSet", "Zaino stretto, mani agli spallacci", [K(ruckPlat(), 400, 1300)], { props: TM_UP });
-    mv("rec.ruckWalk", "In salita con lo zaino: busto lungo, passi corti", [K(ruckWalk(0).act("legl", "legr"), 440, 60), K(ruckWalk(1).act("legl", "legr"), 440, 60), K(ruckWalk(0), 440, 60), K(ruckWalk(1), 440, 120)], { props: TM_UP });
-    mv("rec.ruckOff", "Lento, poi sulle pedane e nastro fermo", [K(ruckWalk(0), 400, 200), K(ruckHalf().act("legr"), 700, 200), K(ruckPlat().act("legl"), 700, 600)], { props: TM_UP });
 
-    // accanto al tapis spento (di traverso): spinta per provarlo, piegamenti e plank con le mani sulla pedana
-    const tpStand = (push) => {
-      const b = standAt(-0.14).move(0, 0.5);
-      if (push) b.lean(0.06);
-      return b.hand("l", [TP_X + 0.02, 1.15, 0.3], "open").hand("r", [TP_X + 0.02, 1.15, 0.7], "open").elbow("l", [0, -1, -0.5]).elbow("r", [0, -1, 0.5]);
-    };
-    const HY = BH + 0.035; // le mani sulla pedana
-    const tpPush = (down) => {
-      const b = st();
-      if (down) b.set("pel", [-0.33, 0.25, 0]).set("chest", [0.15, 0.36, 0]).set("head", [0.36, 0.41, 0]);
-      else b.set("pel", [-0.34, 0.44, 0]).set("chest", [0.13, 0.62, 0]).set("head", [0.34, 0.7, 0]);
-      b.set("hipYaw", 0).set("chestYaw", 0);
-      b.footAt("l", [-1.12, ankleY(62), -0.1], 0, 62).footAt("r", [-1.12, ankleY(62), 0.1], 0, 62).knee("l", [0, -1, 0]).knee("r", [0, -1, 0]);
-      b.hand("l", [TP_X + 0.06, HY, -0.2], "open").hand("r", [TP_X + 0.06, HY, 0.2], "open");
-      if (down) b.elbow("l", [-1, 0.4, -0.8]).elbow("r", [-1, 0.4, 0.8]); else b.elbow("l", [-1, 0, -0.3]).elbow("r", [-1, 0, 0.3]);
+
+    /* ---------------- TECHNOGYM UNICA (schema: torre del pacco pesi, sedile, schienale, cavo) */
+    const unTower = (x0, x1, z0, z1) => box(x0, x1, 0, 2.05, z0, z1);
+    const UN_SEAT = box(-0.44, 0.06, 0, 0.45, -0.22, 0.22);
+    // seduto con la schiena allo schienale, la torre dietro (chest press, shoulder press, leg extension)
+    const UNICA_BACK = [unTower(-0.98, -0.66, -0.3, 0.3), box(-0.98, 0.0, 1.98, 2.06, -0.05, 0.05), box(-0.5, -0.42, 0.45, 1.34, -0.2, 0.2), UN_SEAT];
+    // seduto di fronte al pacco pesi, petto all'appoggio (rematore, lat machine)
+    const UNICA_FACE = [unTower(0.56, 0.88, -0.3, 0.3), box(-0.16, 0.88, 1.98, 2.06, -0.05, 0.05), UN_SEAT, box(0.04, 0.1, 0.72, 1.16, -0.14, 0.14)];
+    // in piedi con la macchina a sinistra (cavo basso con la cavigliera o la maniglia)
+    const UNICA_LEFT = [unTower(-0.17, 0.17, -0.96, -0.64), box(-0.05, 0.05, 0.06, 0.12, -0.64, -0.5)];
+    // in piedi di fronte alla macchina, mani al telaio
+    const UNICA_FRONT = [unTower(0.58, 0.9, -0.3, 0.3), box(0.5, 0.58, 0.06, 0.12, -0.05, 0.05)];
+
+    // leg extension: la gamba destra (operata) da 90 gradi a dritta
+    mv("rec.unExtSet", "Ginocchio al perno della leva, rullo sopra la caviglia", [K(seatExt(0), 400, 1300)], { props: UNICA_BACK });
+    mv("rec.unExt", "Stendi fino a dritto e tieni 1 secondo", [K(seatExt(0), 300, 200), K(seatExt(1).act("legr"), 900, 1000)], { props: UNICA_BACK });
+    mv("rec.unExtDown", "Scendi in 3 secondi senza far sbattere i pesi", [K(seatExt(1), 300, 200), K(seatExt(0).act("legr"), 2200, 500)], { props: UNICA_BACK });
+    // apertura laterale: mano sinistra al telaio, la destra (con la cavigliera) si apre
+    const abd = (out) => {
+      const b = standAt(0).set("pel", [-0.03, 0.95, -0.03]);
+      b.hand("l", [0.0, 1.15, -0.6], "open").elbow("l", [0, -1, -0.3]).handW("r", 0.04, 0.95, 0.3, "open");
+      if (out) b.footAt("r", [0.0, 0.2, 0.44], -4, 0).knee("r", [1, 0, 0.4]);
       return b;
     };
-    const tpPike = () => {
-      const b = st();
-      b.set("pel", [-0.3, 0.75, 0]).set("chest", [0.05, 0.42, 0]).set("head", [0.2, 0.33, 0]).set("hipYaw", 0).set("chestYaw", 0);
-      b.footAt("l", [-0.75, ankleY(20), -0.1], 0, 20).footAt("r", [-0.75, ankleY(20), 0.1], 0, 20).knee("l", [0, -1, 0]).knee("r", [0, -1, 0]);
-      b.hand("l", [TP_X + 0.06, HY, -0.2], "open").hand("r", [TP_X + 0.06, HY, 0.2], "open").elbow("l", [-1, 0, -0.3]).elbow("r", [-1, 0, 0.3]);
+    mv("rec.unAbdSet", "Di fianco all'Unica, mano al telaio, cavigliera alla gamba lontana", [K(abd(false), 400, 1300)], { props: UNICA_LEFT });
+    mv("rec.unAbd", "Apri la gamba di lato, tieni 1 secondo, torna in 2", [K(abd(false), 300, 200), K(abd(true).act("legr"), 800, 700), K(abd(false), 1400, 300)], { props: UNICA_LEFT });
+    // flessione della gamba: di fronte alla macchina, il tallone destro sale verso il sedere
+    const legCurl = (up) => {
+      const b = standAt(0.12).set("chest", [0.15, 1.44, 0]).set("head", [0.17, 1.64, 0]);
+      b.hand("l", [0.56, 1.15, -0.2], "open").hand("r", [0.56, 1.15, 0.2], "open").elbow("l", [0, -1, -0.4]).elbow("r", [0, -1, 0.4]);
+      if (up) b.footAt("r", [-0.27, 0.53, 0.1], 0, 80).knee("r", [1, -0.2, 0]);
       return b;
     };
-    mv("rec.tpCheck", "Tapis spento e chiave tolta: spingilo, non deve muoversi", [K(tpStand(false), 400, 300), K(tpStand(true).act("arml", "armr"), 500, 800), K(tpStand(false), 500, 300)], { props: TM_ACROSS });
-    mv("rec.tpPushSet", "Mani sulla pedana, corpo dritto dalla testa ai talloni", [K(tpPush(false), 400, 1300)], { props: TM_ACROSS });
-    mv("rec.tpPush", "Scendi in 2 secondi, gomiti a 45 gradi, poi spingi via", [K(tpPush(false), 300, 150), K(tpPush(true).act("arml", "armr"), 1100, 250), K(tpPush(false).act("arml", "armr"), 800, 350)], { props: TM_ACROSS });
-    mv("rec.tpPlankSet", "Tapis spento, mani sulla pedana, braccia tese", [K(tpPush(false), 400, 1300)], { props: TM_ACROSS });
-    mv("rec.tpPlank", "Tieni: glutei e pancia stretti, ginocchia tese", [K(tpPush(false).act("torso"), 400, 2600)], { props: TM_ACROSS });
-    mv("rec.tpPlankOut", "Per uscire bacino in alto, poi torna in piedi", [K(tpPush(false), 300, 200), K(tpPike().act("torso"), 800, 500), K(standAt(-0.45), 900, 500)], { props: TM_ACROSS });
+    mv("rec.unCurlSet", "Di fronte all'Unica, mani al telaio, cavigliera all'operata", [K(legCurl(false), 400, 1300)], { props: UNICA_FRONT });
+    mv("rec.unCurl", "Tallone verso il sedere in 2 secondi, giù in 3", [K(legCurl(false), 300, 200), K(legCurl(true).act("legr"), 900, 500), K(legCurl(false), 1700, 300)], { props: UNICA_FRONT });
+    // chest press: schiena allo schienale, maniglie dal petto in avanti
+    const chestPress = (out) => {
+      const b = seated(0.45);
+      if (out) b.hand("l", [0.36, 1.03, -0.2], "fist").hand("r", [0.36, 1.03, 0.2], "fist").elbow("l", [0, -1, -0.3]).elbow("r", [0, -1, 0.3]);
+      else b.hand("l", [0.02, 1.0, -0.28], "fist").hand("r", [0.02, 1.0, 0.28], "fist").elbow("l", [-1, -0.4, -0.6]).elbow("r", [-1, -0.4, 0.6]);
+      return b;
+    };
+    mv("rec.unChestSet", "Maniglie all'altezza del petto, schiena allo schienale", [K(chestPress(false), 400, 1300)], { props: UNICA_BACK });
+    mv("rec.unChest", "Spingi avanti fino a braccia quasi tese, torna in 3 secondi", [K(chestPress(false), 300, 200), K(chestPress(true).act("arml", "armr"), 800, 300), K(chestPress(false), 1700, 300)], { props: UNICA_BACK });
+    // rematore: di fronte al pacco pesi, petto all'appoggio
+    const unRow = (pulled) => {
+      const b = seated(0.45);
+      if (pulled) b.hand("l", [-0.02, 0.98, -0.27], "fist").hand("r", [-0.02, 0.98, 0.27], "fist").elbow("l", [-1, 0, -0.3]).elbow("r", [-1, 0, 0.3]);
+      else b.hand("l", [0.34, 1.0, -0.17], "fist").hand("r", [0.34, 1.0, 0.17], "fist").elbow("l", [0, -1, -0.2]).elbow("r", [0, -1, 0.2]);
+      return b;
+    };
+    mv("rec.unRowSet", "Petto all'appoggio, braccia tese alle maniglie", [K(unRow(false), 400, 1300)], { props: UNICA_FACE });
+    mv("rec.unRow", "Scapole indietro, poi gomiti dietro; torna in 2–3 secondi", [K(unRow(false), 300, 200), K(unRow(true).act("arml", "armr"), 800, 500), K(unRow(false), 1500, 300)], { props: UNICA_FACE });
+    // shoulder press: maniglie dalle spalle in alto
+    const unPress = (up) => {
+      const b = seated(0.45);
+      const cy = 1.02;
+      if (up) b.hand("l", [-0.08, cy + 0.53, -0.22], "fist").hand("r", [-0.08, cy + 0.53, 0.22], "fist").elbow("l", [0, 0, -1]).elbow("r", [0, 0, 1]);
+      else b.hand("l", [-0.04, cy + 0.06, -0.3], "fist").hand("r", [-0.04, cy + 0.06, 0.3], "fist").elbow("l", [0, -1, -0.6]).elbow("r", [0, -1, 0.6]);
+      return b;
+    };
+    mv("rec.unPressSet", "Maniglie all'altezza delle spalle, pancia contratta", [K(unPress(false), 400, 1300)], { props: UNICA_BACK });
+    mv("rec.unPress", "Spingi in alto senza inarcare, scendi al mento in 3 secondi", [K(unPress(false), 300, 200), K(unPress(true).act("arml", "armr"), 800, 400), K(unPress(false), 1600, 300)], { props: UNICA_BACK });
+    // lat machine: barra dal gancio alto fino al petto
+    const unLat = (down) => {
+      const b = seated(0.45, -0.04);
+      if (down) b.hand("l", [0.0, 1.15, -0.3], "fist").hand("r", [0.0, 1.15, 0.3], "fist").elbow("l", [-0.4, -1, -0.5]).elbow("r", [-0.4, -1, 0.5]);
+      else b.hand("l", [-0.06, 1.52, -0.34], "fist").hand("r", [-0.06, 1.52, 0.34], "fist").elbow("l", [0, 0, -1]).elbow("r", [0, 0, 1]);
+      return b;
+    };
+    mv("rec.unLatSet", "Presa poco più larga delle spalle, petto alto", [K(unLat(false), 400, 1300)], { props: UNICA_FACE });
+    mv("rec.unLat", "Tira al petto alto con i gomiti, su in 3 secondi", [K(unLat(false), 300, 200), K(unLat(true).act("arml", "armr"), 800, 400), K(unLat(false), 1700, 300)], { props: UNICA_FACE });
+    // taglio dal basso: la maniglia va dal basso a sinistra (vicino alla macchina) in alto a destra
+    const chop = (up) => {
+      const b = st();
+      b.foot("l", 0, -0.24, 10, 0).foot("r", 0, 0.24, -10, 0).knee("l", [1, 0, -0.3]).knee("r", [1, 0, 0.3]);
+      if (up) {
+        b.set("pel", [-0.01, 0.92, 0]).set("chest", [0.0, 1.42, 0.02]).set("head", [0.02, 1.62, 0.03]).set("chestYaw", -35);
+        b.hand("l", [0.14, 1.62, 0.3], "fist").hand("r", [0.16, 1.62, 0.36], "fist").elbow("l", [0, -1, 0]).elbow("r", [0, -1, 0]);
+      } else {
+        b.set("pel", [-0.06, 0.84, 0]).set("chest", [0.14, 1.26, -0.06]).set("head", [0.22, 1.44, -0.08]).set("chestYaw", 35);
+        b.hand("l", [0.18, 0.86, -0.4], "fist").hand("r", [0.24, 0.88, -0.3], "fist").elbow("l", [0, -1, 0]).elbow("r", [0, -1, 0]);
+      }
+      return b;
+    };
+    mv("rec.unChopSet", "Maniglia al cavo basso, piedi larghi, mani vicino al ginocchio", [K(chop(false), 400, 1300)], { props: UNICA_LEFT });
+    mv("rec.unChop", "In diagonale sopra la spalla lontana, piedi fermi; torna in 2", [K(chop(false), 300, 200), K(chop(true).act("torso", "arml", "armr"), 800, 400), K(chop(false), 1400, 300)], { props: UNICA_LEFT });
   });
 })(typeof window !== "undefined" ? window : globalThis);

@@ -6,8 +6,8 @@
  * Motore: window.RecoveryEngine (dati in RecoveryData, dimostrazioni in RecoveryDemos).
  * Stato: state.recoveryLab. Globali di app.js: state, saveState, renderDashboard, buildRadarMarkup.
  * Il timer conta sull'ora vera e tiene lo schermo acceso con DefenseAwake (defense/keepawake.js).
- * Tapis roulant: sessione «Tapis e tutto il corpo», velocità e pendenza di ogni esercizio sul
- * nastro (entro i limiti del tapis, che si impostano qui), annunciate dal timer a ogni serie.
+ * Attrezzatura: Technogym Unica e tapis roulant dentro la scheda (si dice in «Perché» se ci sono);
+ * velocità e pendenza di ogni esercizio sul nastro (entro i limiti del tapis), annunciate dal timer.
  */
 (function () {
   "use strict";
@@ -62,8 +62,8 @@
   ];
   const TIME_HINT = { easy: "Comodo, potevo andare oltre", ok: "Impegnativo ma gestibile", hard: "Al limite, ho tenuto a fatica" };
   const RATE_LABEL = Object.fromEntries(RATE.map((r) => [r.v, r.label]));
-  const KINDS = ["ext", "kick", "legs", "upperA", "upperB", "tapis", "martial"];
-  const NO_RED = ["legs", "tapis"]; // con il ginocchio rosso non si fanno
+  const KINDS = ["ext", "kick", "legs", "upperA", "upperB", "martial"];
+  const NO_RED = ["legs"]; // con il ginocchio rosso non si fanno
   const STRETCH = ["ext", "kick"];
   const GOAL = Object.fromEntries(D.MA_GOALS.map((g) => [g.id, g]));
 
@@ -124,7 +124,12 @@
     const main = d.work != null ? (d.sets > 1 ? `${d.sets} × ${time(d.work)}${side}` : `${time(d.work)}${side}`) : d.sets > 1 ? `${d.sets} × ${d.reps}${side}` : `${d.reps}${side}`;
     return d.rest && d.sets > 1 ? `${main} · recupero ${time(d.rest)}` : main;
   }
-  const kindTag = (e) => `<span class="ma-kind k-r-${e.area}">${esc(AREA[e.area])}</span>`;
+  // la zona del corpo e, se serve, la macchina: «Gambe · Unica», «Gambe · Tapis»
+  const areaLabel = (e) => {
+    const gear = e.gear === "unica" ? "Unica" : e.belt && E.onTreadmill(lab(), e) ? "Tapis" : "";
+    return `${AREA[e.area]}${gear ? ` · ${gear}` : ""}`;
+  };
+  const kindTag = (e) => `<span class="ma-kind k-r-${e.area}">${esc(areaLabel(e))}</span>`;
 
   /* ------------------------------------------------------------ suoni */
   let audio = null;
@@ -147,7 +152,7 @@
   /* ------------------------------------------------------------ l'omino */
   const demoCache = new Map();
   // vista di partenza dell'omino: i movimenti di lato si capiscono meglio da davanti
-  const DEMO_VIEW = { "slancio-laterale": "front", "tm-cammino": "side", "tm-salita": "side", "tm-indietro": "side", "tm-laterale": "side", "tm-zaino": "side", "tm-round": "side", "corsa": "side" };
+  const DEMO_VIEW = { "slancio-laterale": "front", "tm-cammino": "side", "tm-salita": "side", "tm-indietro": "side", "tm-laterale": "side", "tm-round": "side", "corsa": "side", "un-legext": "side", "un-abduzione": "front", "un-curl-gamba": "side", "un-chest": "side", "un-row": "side" };
   function demoOf(e) {
     if (demoCache.has(e.id)) return demoCache.get(e.id);
     let out = null;
@@ -274,29 +279,37 @@
     if (rest) d.restTask = rest.charAt(0).toUpperCase() + rest.slice(1);
     return d;
   }
+  // inline (Oggi): solo il tapis; in «Perché»: anche la Technogym Unica
   function tmForm(l, inline) {
     const p = l.prefs.tm;
     return `<form id="rcTm" class="rc-form rc-tmform${inline ? " inline" : ""}" novalidate>
+        ${inline ? "" : `<label class="rc-check-line"><input type="checkbox" name="unica" ${E.unicaOn(l) ? "checked" : ""} /><span>Ho la Technogym Unica: la scheda usa le sue stazioni (senza, torna ai manubri)</span></label>`}
+        <label class="rc-check-line"><input type="checkbox" name="tm" ${p.on ? "checked" : ""} /><span>Ho un tapis roulant (senza, la corsa si fa fuori)</span></label>
         <div class="rc-nums">
-          <label class="rc-num"><span>Velocità massima</span><input type="number" inputmode="decimal" name="kmh" min="${E.TM_LIMITS.kmh[0]}" max="${E.TM_LIMITS.kmh[1]}" step="0.5" value="${p.kmh == null ? "" : p.kmh}" /><em>km/h</em></label>
+          <label class="rc-num"><span>Velocità massima del tapis</span><input type="number" inputmode="decimal" name="kmh" min="${E.TM_LIMITS.kmh[0]}" max="${E.TM_LIMITS.kmh[1]}" step="0.5" value="${p.kmh == null ? "" : p.kmh}" /><em>km/h</em></label>
           <label class="rc-num"><span>Pendenza massima</span><input type="number" inputmode="decimal" name="inc" min="${E.TM_LIMITS.inc[0]}" max="${E.TM_LIMITS.inc[1]}" step="0.5" value="${p.inc == null ? "" : p.inc}" /><em>%</em></label>
         </div>
-        <label class="rc-check-line"><input type="checkbox" name="off" ${p.on ? "" : "checked"} /><span>Non ho un tapis roulant: niente sessioni al tapis, la corsa torna nelle gambe</span></label>
         ${ui.tmErr ? `<p class="rc-error" role="alert">${esc(ui.tmErr)}</p>` : ""}
-        <div class="def-row"><button type="submit" class="def-primary">Salva il tapis</button><button type="button" class="def-ghost" data-r="tm-cancel">${inline ? "Più tardi" : "Annulla"}</button></div>
+        <div class="def-row"><button type="submit" class="def-primary">Salva</button><button type="button" class="def-ghost" data-r="tm-cancel">${inline ? "Più tardi" : "Annulla"}</button></div>
       </form>`;
   }
   function tmAsk(l) {
     return `<div class="rc-tmask" role="group" aria-labelledby="rcTmT">
-        <p id="rcTmT"><strong>Il tuo tapis roulant</strong> Scrivi velocità e pendenza massime (le trovi sul display o nel manuale): il piano non ti chiederà mai di più. Se non le sai, lasciale vuote.</p>
+        <p id="rcTmT"><strong>Il tuo tapis roulant</strong> Oggi la scheda usa il tapis: scrivi velocità e pendenza massime (le trovi sul display o nel manuale) e il piano non ti chiederà mai di più. Se non le sai, lasciale vuote.</p>
         ${tmForm(l, true)}
       </div>`;
   }
-  function tmSummary(l) {
+  function gearSummary(l) {
     const p = l.prefs.tm;
-    if (!p.on) return "Non hai un tapis roulant: niente sessioni al tapis.";
-    const parts = [p.kmh == null ? "velocità massima da impostare" : `fino a ${dec(p.kmh)} km/h`, p.inc == null ? "pendenza massima da impostare" : `pendenza fino al ${dec(p.inc)}%`];
-    return `Tapis roulant: ${parts.join(", ")}.`;
+    const tm = !p.on ? "non c'è: la corsa si fa fuori" : [p.kmh == null ? "velocità massima da impostare" : `fino a ${dec(p.kmh)} km/h`, p.inc == null ? "pendenza massima da impostare" : `pendenza fino al ${dec(p.inc)}%`].join(", ");
+    return [`Technogym Unica: ${E.unicaOn(l) ? "sì" : "no, la scheda usa i manubri"}.`, `Tapis roulant: ${tm}.`];
+  }
+  // avvisi per le macchine della sessione di oggi
+  function gearNote(l, items) {
+    const notes = [];
+    if (items.some((x) => x.e.gear === "unica")) notes.push("Unica: regola sedile e leve prima di caricare e parti dal peso più basso del pacco.");
+    if (items.some((x) => E.onTreadmill(l, x.e))) notes.push("Tapis: clip della chiave sempre agganciata, sali e scendi dalle pedane con il nastro lento.");
+    return notes.length ? `<p class="def-note rc-tmsafe">${esc(notes.join(" "))}</p>` : "";
   }
 
   /* ------------------------------------------------------------ OGGI */
@@ -381,8 +394,7 @@
     const ph = D.PHASES[pi.phase - 1];
     const sug = E.suggest(l);
     const sugKind = sug.kind === "rest" ? "ext" : sug.kind;
-    const tmOn = E.tmOn(l);
-    const kinds = KINDS.filter((k) => k !== "tapis" || tmOn);
+    const kinds = KINDS;
     let kind = ui.pick && kinds.includes(ui.pick) ? ui.pick : sugKind;
     if (red && NO_RED.includes(kind)) kind = "upperA";
     const sess = E.buildSession(l, kind);
@@ -404,7 +416,7 @@
       const tag = k === sugKind ? (sug.done ? "fatto oggi" : "consigliato") : off ? "non oggi" : `${D.SESSION_INFO[k].minutes} min`;
       return `<button type="button" data-r="pick" data-kind="${k}" aria-pressed="${k === kind}" ${off ? "disabled" : ""}><strong>${esc(D.SESSION_INFO[k].short)}</strong><span>${tag}</span></button>`;
     }).join("")}</div>`;
-    const why = kind === sugKind ? sug.reason : kind === "tapis" ? "Blocchi sul nastro alternati a esercizi accanto al tapis spento: gambe senza impatto, fiato, petto, schiena e addome. Tieni le gambe ad almeno un giorno dalla sessione delle gambe, se puoi." : kind === "ext" ? "La routine di estensione: prono appeso, tallone su rialzo e arco corto." : kind === "kick" ? "Allungamenti a ginocchio dritto e slanci lenti: recuperi gli ultimi gradi di estensione e intanto alzi i calci. Meglio a muscoli caldi, dopo l'allenamento." : kind === "martial" ? "Solo il blocco di tecnica marziale della tua fase." : "Scelto da te: va bene, ma tieni le gambe ad almeno un giorno di distanza.";
+    const why = kind === sugKind ? sug.reason : kind === "ext" ? "La routine di estensione: prono appeso, tallone su rialzo e arco corto." : kind === "kick" ? "Allungamenti a ginocchio dritto e slanci lenti: recuperi gli ultimi gradi di estensione e intanto alzi i calci. Meglio a muscoli caldi, dopo l'allenamento." : kind === "martial" ? "Solo il blocco di tecnica marziale della tua fase." : "Scelto da te: va bene, ma tieni le gambe ad almeno un giorno di distanza.";
     const st = myStyles(l);
     const top = topUnion(st.ids);
     const sg = E.sessionGoals(items).slice(0, 4);
@@ -424,8 +436,8 @@
           ${picker}
           <h3 class="ma-lv-title">${esc(info.label)}${sess.light ? " · versione leggera" : ""}</h3>
           <p>${esc(why)}</p>
-          ${kind === "tapis" && l.prefs.tm.kmh == null && l.prefs.tm.inc == null && !ui.tmLater ? tmAsk(l) : ""}
-          ${kind === "tapis" ? `<p class="def-note rc-tmsafe">Sul nastro, clip della chiave di sicurezza sempre agganciata; negli esercizi accanto al tapis, motore spento e chiave tolta.</p>` : ""}
+          ${items.some((x) => E.onTreadmill(l, x.e)) && l.prefs.tm.kmh == null && l.prefs.tm.inc == null && !ui.tmLater ? tmAsk(l) : ""}
+          ${gearNote(l, items)}
           ${items.length ? preview(items, l) : `<p class="def-note">Con il ginocchio rosso oggi niente gambe: scegli la parte alta, la tecnica o la routine di estensione.</p>`}
           ${maToday}
           <p class="ma-motto">«Ginocchio dritto, gambe forti, tecnica viva.»</p>
@@ -649,7 +661,7 @@
     const list = items.map((x, i) => {
       const r = c.results[x.id];
       const cls = r === "pain" ? "no" : r && r !== "skip" ? "ok" : "";
-      return `<li class="${i === ui.ex ? "now" : ""} ${cls}"><button type="button" data-r="goto" data-i="${i}"><span class="ma-dot" aria-hidden="true">${r ? (r === "skip" ? "–" : r === "pain" ? "!" : "✓") : i + 1}</span><span>${esc(x.e.name)}<small class="rc-listtag">${esc(AREA[x.e.area])}</small></span><span class="def-sr">${r ? RATE_LABEL[r] : "da fare"}</span></button></li>`;
+      return `<li class="${i === ui.ex ? "now" : ""} ${cls}"><button type="button" data-r="goto" data-i="${i}"><span class="ma-dot" aria-hidden="true">${r ? (r === "skip" ? "–" : r === "pain" ? "!" : "✓") : i + 1}</span><span>${esc(x.e.name)}<small class="rc-listtag">${esc(areaLabel(x.e))}</small></span><span class="def-sr">${r ? RATE_LABEL[r] : "da fare"}</span></button></li>`;
     }).join("");
     const x = items[ui.ex];
     const e = x.e;
@@ -829,15 +841,14 @@
   /* ------------------------------------------------------------ ESERCIZI */
   function usedIn(id) {
     const where = [];
+    const plan = E.unicaOn(lab()) ? D.SESSIONS : D.SESSIONS_BASE; // la scheda con o senza Unica
     if (D.SESSIONS.ext.includes(id)) where.push("estensione");
     const kick = [1, 2, 3, 4].filter((n) => D.SESSIONS.kick[n].includes(id));
     if (kick.length) where.push(kick.length === 4 ? "estensione e calci" : `estensione e calci, fase ${kick[0]}${kick.length > 1 ? `-${kick[kick.length - 1]}` : ""}`);
-    const legs = [1, 2, 3, 4].filter((n) => D.SESSIONS.legs[n].includes(id));
+    const legs = [1, 2, 3, 4].filter((n) => plan.legs[n].includes(id));
     if (legs.length) where.push(`gambe, fase ${legs.join("-")}`);
-    if (D.SESSIONS.upperA.includes(id)) where.push("parte alta A");
-    if (D.SESSIONS.upperB.includes(id)) where.push("parte alta B");
-    const tp = [1, 2, 3, 4].filter((n) => D.SESSIONS.tapis[n].includes(id));
-    if (tp.length) where.push(tp.length === 4 ? "tapis" : `tapis, fase ${tp.join("-")}`);
+    if (plan.upperA.includes(id)) where.push("parte alta A");
+    if (plan.upperB.includes(id)) where.push("parte alta B");
     const mart = [1, 2, 3, 4].filter((n) => D.SESSIONS.martial[n].includes(id));
     if (mart.length) where.push(`tecnica, fase ${mart.join("-")}`);
     return where;
@@ -887,8 +898,8 @@
         ${g ? `<p class="def-note">${esc(g.tip)}</p>` : ""}
       </article>
       <article class="rc-card rc-mine" id="rcTmCard">
-        <div class="rc-card-head"><h3>Il tuo tapis roulant</h3>${ui.tmEdit ? "" : `<button type="button" class="def-ghost" data-r="tm-edit">Modifica</button>`}</div>
-        ${ui.tmEdit ? tmForm(l, false) : `<p>${esc(tmSummary(l))}</p><p class="def-note">Con il tapis la settimana gira così: gambe, parte alta, tapis e tutto il corpo. La corsa a intervalli si fa sul tapis.</p>`}
+        <div class="rc-card-head"><h3>La tua attrezzatura</h3>${ui.tmEdit ? "" : `<button type="button" class="def-ghost" data-r="tm-edit">Modifica</button>`}</div>
+        ${ui.tmEdit ? tmForm(l, false) : `${gearSummary(l).map((t) => `<p>${esc(t)}</p>`).join("")}<p class="def-note">L'Unica fa leg extension, apertura e flessione della gamba al cavo, chest press, rematore, shoulder press, lat machine e il taglio dal basso. Il tapis sta dentro le sessioni: apre quella delle gambe (passo, all'indietro, di lato, corsa) e chiude quelle della parte alta in camminata.</p>`}
       </article>` : ""}
       <div class="rc-lessons">${D.LESSONS.map((x) => `
         <article class="rc-card rc-lesson">
@@ -1189,15 +1200,15 @@
     if (form.id === "rcTm") {
       event.preventDefault();
       const fd = new FormData(form);
-      const res = E.setTreadmill(l, { on: fd.get("off") !== "on", kmh: fd.get("kmh"), inc: fd.get("inc") });
+      const res = E.setTreadmill(l, { on: fd.get("tm") === "on", kmh: fd.get("kmh"), inc: fd.get("inc") });
       if (!res.ok) { ui.tmErr = res.error; render(false); const bad = document.querySelector("#rcTm input"); if (bad) bad.focus({ preventScroll: true }); return; }
+      if (form.querySelector('[name="unica"]')) E.setUnica(l, fd.get("unica") === "on");
       ui.tmErr = "";
       ui.tmEdit = false;
       ui.tmLater = false;
-      if (!l.prefs.tm.on && ui.pick === "tapis") ui.pick = null;
       save();
       render(false);
-      announce(l.prefs.tm.on ? "Tapis salvato" : "Niente tapis: sessioni al tapis tolte");
+      announce("Attrezzatura salvata");
       return;
     }
     if (form.id === "rcTestForm") {

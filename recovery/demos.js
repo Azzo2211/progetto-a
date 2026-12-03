@@ -44,15 +44,21 @@
     "corsa": [["Camminata veloce sul nastro, 1%", "rec.tmWalk*2"], ["Corsa leggera: riesci a parlare", "rec.tmRun*2"], ["Passi corti e frequenti", "rec.tmRun*2"], ["Camminata lenta, poi scendi", "rec.tmWalk", "rec.tmStepOff"]],
     "agilita": [["Corsa a otto intorno a due oggetti", "gen.jog*2"], ["Passi laterali scivolati", "rec.shuffle*2"], ["Corsa, frenata in due tempi, ritorno", "gen.jog", "rec.brake"], ["Velocità del livello", "rec.shuffle", "rec.brake"]],
     "salto-una-gamba": [["Sull'operata, mani ai fianchi", "rec.oneLeg"], ["Saltello basso, atterraggio morbido", "rec.hopR"], ["Ginocchio sopra il piede", "rec.hopR"], ["Confronta con la gamba sana", "rec.oneLegSwitch"]],
-    /* tapis roulant */
+    /* sul tapis roulant */
     "tm-cammino": [["Clip agganciata, piedi sulle pedane", "rec.tmOn"], ["Sul nastro tenendo i corrimano", "rec.tmStepOn", "rec.tmRailWalk"], ["Tallone a ginocchio dritto, poi spingi", "rec.tmHeel*2"], ["Rallenta, piedi sulle pedane, ferma", "rec.tmStepOff"]],
     "tm-salita": [["Clip agganciata, sali in piano", "rec.upOn"], ["Alza la pendenza un poco alla volta", "rec.upWalk*2"], ["Busto alto, passi corti, piede intero", "rec.upWalk*2"], ["Alla fine pendenza a zero, passo lento", "rec.upSlow*2"]],
     "tm-indietro": [["Girato verso il fondo, mani ai corrimano", "rec.tmBackSet"], ["Cammina all'indietro a passi corti", "rec.tmBack*2"], ["Punta, pianta, tallone: ginocchio dritto", "rec.tmBackPush"], ["Sulle pedane, girati e ferma il nastro", "rec.tmBackOff"]],
     "tm-laterale": [["Di fianco, mani sul corrimano davanti", "rec.tmSideSet"], ["Ginocchia morbide, bacino un po' basso", "rec.tmSideReady"], ["Apri il piede, l'altro lo raggiunge", "rec.tmSide*2"], ["Cambio lato: girati tenendo il corrimano", "rec.tmSideSwitch"]],
-    "tm-zaino": [["Zaino stretto, carico alto sulla schiena", "rec.ruckSet"], ["Pendenza e velocità del livello", "rec.ruckWalk*2"], ["Busto lungo, appena in avanti", "rec.ruckWalk*2"], ["Ultimi minuti lento, poi scendi", "rec.ruckOff"]],
     "tm-round": [["5 minuti di camminata per scaldarti", "rec.tmWalk*2"], ["Round: il lavoro del livello", "rec.tmRun*3"], ["Recupero camminando piano", "rec.tmWalk*2"], ["Camminata lenta, poi scendi", "rec.tmWalk", "rec.tmStepOff"]],
-    "tm-piegamenti": [["Tapis spento e chiave tolta: è fermo?", "rec.tpCheck"], ["Mani sulla pedana, corpo dritto", "rec.tpPushSet"], ["Scendi in 2 secondi, gomiti a 45°", "rec.tpPush"], ["Spingi via e risali", "rec.tpPush"]],
-    "tm-plank": [["Tapis spento, mani sulla pedana", "rec.tpPlankSet"], ["Spalle sopra le mani, ginocchia tese", "rec.tpPlank"], ["Glutei e pancia stretti, respira corto", "rec.tpPlank"], ["Bacino in alto, poi torna in piedi", "rec.tpPlankOut"]],
+    /* Technogym Unica */
+    "un-legext": [["Ginocchio al perno, rullo sopra la caviglia", "rec.unExtSet"], ["Schiena allo schienale, scegli il carico", "rec.unExtSet"], ["Stendi fino a dritto e tieni 1 secondo", "rec.unExt"], ["Scendi in 3 secondi, poi cambia gamba", "rec.unExtDown"]],
+    "un-abduzione": [["Cavigliera, gancio basso, mano al telaio", "rec.unAbdSet"], ["Peso sulla gamba vicina alla macchina", "rec.unAbdSet"], ["Apri di 30–40 cm e tieni 1 secondo", "rec.unAbd"], ["Torna in 2 secondi, poi l'altro lato", "rec.unAbd"]],
+    "un-curl-gamba": [["Di fronte all'Unica, mani al telaio", "rec.unCurlSet"], ["Coscia dell'operata dritta sotto l'anca", "rec.unCurlSet"], ["Tallone verso il sedere in 2 secondi", "rec.unCurl"], ["Scendi in 3 secondi, poi l'altra", "rec.unCurl"]],
+    "un-chest": [["Maniglie all'altezza del petto", "rec.unChestSet"], ["Schiena e testa allo schienale", "rec.unChestSet"], ["Spingi fino a braccia quasi tese", "rec.unChest"], ["Torna in 3 secondi", "rec.unChest"]],
+    "un-row": [["Petto all'appoggio, braccia tese", "rec.unRowSet"], ["Prima stringi le scapole", "rec.unRowSet"], ["Gomiti dietro, maniglie al petto", "rec.unRow"], ["Fermo un attimo, torna in 2–3 secondi", "rec.unRow"]],
+    "un-shoulder": [["Maniglie all'altezza delle spalle", "rec.unPressSet"], ["Schiena appoggiata, pancia contratta", "rec.unPressSet"], ["Spingi in alto senza inarcare", "rec.unPress"], ["Scendi fino al mento in 3 secondi", "rec.unPress"]],
+    "un-lat": [["Barra al gancio alto, presa larga", "rec.unLatSet"], ["Petto alto, braccia tese", "rec.unLatSet"], ["Tira al petto alto con i gomiti", "rec.unLat"], ["Riporta su in 3 secondi", "rec.unLat"]],
+    "un-taglio": [["Maniglia al gancio basso, piedi larghi", "rec.unChopSet"], ["Ginocchia morbide che guardano avanti", "rec.unChopSet"], ["In diagonale sopra la spalla lontana", "rec.unChop"], ["Torna in 2 secondi frenando", "rec.unChop"]],
     /* parte alta */
     "floor-press": [["Sdraiato a gambe distese", "rec.pressSet"], ["Manubri sopra il petto, polsi dritti", "rec.pressSet"], ["Gomiti a terra a 45 gradi", "rec.press"], ["Un attimo fermo e spingi in alto", "rec.press"]],
     "piegamenti": [["Mani poco più larghe delle spalle", "gen.plank"], ["Corpo dritto, gambe tese", "gen.plank"], ["Scendi in 2 secondi, gomiti a 45 gradi", "gen.pushup"], ["Spingi via il pavimento", "gen.pushup"]],
