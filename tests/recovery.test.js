@@ -296,7 +296,12 @@ test("Sessioni: giallo = una serie in meno e niente impatto; rosso = niente gamb
 test("Attrezzatura: Technogym Unica e tapis dentro la scheda, senza l'una o l'altro la scheda si adatta", () => {
   const unica = D.EXERCISES.filter((e) => e.gear === "unica");
   const belt = D.EXERCISES.filter((e) => e.belt);
-  assert.ok(unica.length >= 12, "esercizi dell'Unica");
+  assert.ok(unica.length >= 21, "esercizi dell'Unica");
+  // l'Unica il più possibile: petto, schiena e braccia tutti alla macchina, l'addome quasi tutto,
+  // e almeno due stazioni in ogni sessione delle gambe
+  ["chest", "back", "arms"].forEach((k) => D.SESSIONS[k].forEach((id) => assert.strictEqual(E.EX.get(id).gear, "unica", `${k}: ${id}`)));
+  assert.ok(D.SESSIONS.core.filter((id) => E.EX.get(id).gear === "unica").length >= 3);
+  Object.values(D.SESSIONS.legs).forEach((l) => assert.ok(l.filter((id) => E.EX.get(id).gear === "unica").length >= 2, l.join()));
   assert.ok(!D.AREAS.some((a) => a.id === "tapis"), "niente sezione a parte per il tapis");
   const groups = (P) => [...Object.values(P.legs), P.chest, P.back, P.arms, P.core];
   const warm = [...Object.values(D.SESSIONS.warmup.legs), D.SESSIONS.warmup.chest, D.SESSIONS.warmup.core];

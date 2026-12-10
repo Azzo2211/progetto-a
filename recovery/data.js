@@ -1558,6 +1558,257 @@
       martial: "Un addome forte regge i colpi al corpo e tiene il busto stabile nei calci."
     },
 
+    /* --------------------------------------- ALTRE STAZIONI DELL'UNICA (dal manuale) */
+    {
+      id: "un-calcio-dietro", area: "legs", gear: "unica", name: "Slancio indietro al cavo",
+      goal: "Glutei e flessori della gamba che spinge indietro: l'anca diventa il motore e il ginocchio fa meno fatica nelle spinte e nei salti.",
+      how: "Cavigliera agganciata al cavo basso, in piedi di fronte all'Unica con le mani sull'imbottitura e il busto appena avanti: porti la gamba indietro con il ginocchio leggermente piegato.",
+      steps: [
+        "Cavigliera alla caviglia, gancio basso con la prolunga, carico leggero. Di fronte all'Unica, abbastanza indietro da tendere il cavo.",
+        "Mani sull'imbottitura, busto appena inclinato in avanti, ginocchio d'appoggio sbloccato.",
+        "Porta la gamba indietro in 1–2 secondi, ginocchio appena piegato, finché senti stringere il gluteo.",
+        "Torna in 2–3 secondi senza far sbattere i pesi. Poi l'altra gamba."
+      ],
+      cues: [
+        "La schiena non si inarca: la gamba va indietro solo finché il bacino resta fermo.",
+        "Stringi il gluteo, non slanciare.",
+        "Il ginocchio d'appoggio resta sopra il piede."
+      ],
+      errors: [
+        { e: "Schiena che si inarca", fix: "Meno ampiezza e pancia contratta: il movimento parte dall'anca." },
+        { e: "Slancio e pesi che sbattono", fix: "Carico più basso e ritorno in 3 secondi." }
+      ],
+      dose: { sets: 3, reps: 12, rest: 45, perSide: true },
+      safety: "Quando lavora la gamba sana, l'operata fa da appoggio: tieni le mani sull'imbottitura. Con l'innesto dai flessori parti dal carico più basso e fermati se tira dietro la coscia.",
+      levels: [
+        { name: "Carico leggero", text: "Il peso più basso del pacco, mani sull'imbottitura." },
+        { name: "Tenuta dietro", text: "1 secondo fermo con la gamba indietro.", dose: { sets: 3, reps: 10, rest: 45, perSide: true } },
+        { name: "Carico medio", text: "5 kg in più, stesso controllo.", dose: { sets: 3, reps: 10, rest: 60, perSide: true }, phase: 2 },
+        { name: "Carico pesante", text: "Il carico con cui fai 8–10 ripetizioni pulite.", dose: { sets: 4, reps: "8–10", rest: 75, perSide: true }, phase: 3 }
+      ],
+      martial: "Il gluteo che spinge indietro è lo stesso del calcio all'indietro e della spinta d'anca nel pugno: anca forte, ginocchio protetto."
+    },
+    {
+      id: "un-adduzione", area: "legs", gear: "unica", name: "Chiusura della gamba al cavo",
+      goal: "Adduttori forti: tengono il ginocchio in linea nei cambi di direzione e nelle guardie basse, dove la gamba tende a scappare.",
+      how: "Cavigliera alla gamba vicina all'Unica, agganciata al cavo basso: in piedi di fianco alla macchina porti la gamba dall'esterno verso l'interno, davanti all'altra.",
+      steps: [
+        "Cavigliera alla caviglia della gamba vicina all'Unica, gancio basso con la prolunga, carico leggero.",
+        "Di fianco alla macchina, mano sull'imbottitura dalla parte della cavigliera, gamba aperta verso l'Unica.",
+        "Porta la gamba verso l'interno, davanti all'altra, in 1–2 secondi, senza fermarti.",
+        "Torna in 2–3 secondi fino a gamba aperta. Poi giri e fai l'altra."
+      ],
+      cues: [
+        "Busto dritto: si muove solo la gamba.",
+        "Punta del piede in avanti.",
+        "Il ginocchio d'appoggio resta sopra il piede."
+      ],
+      errors: [
+        { e: "Busto che si inclina", fix: "Meno carico e meno apertura." },
+        { e: "Gamba d'appoggio che cede", fix: "Mano sull'imbottitura, ginocchio sbloccato ma fermo." }
+      ],
+      dose: { sets: 3, reps: 12, rest: 45, perSide: true },
+      safety: "Con la cavigliera il cavo tira il ginocchio di lato: carico leggero, e se senti fastidio all'interno del ginocchio fermati.",
+      levels: [
+        { name: "Carico leggero", text: "Il peso più basso del pacco, mano sull'imbottitura." },
+        { name: "Tenuta dentro", text: "1 secondo fermo con la gamba davanti all'altra.", dose: { sets: 3, reps: 10, rest: 45, perSide: true } },
+        { name: "Carico medio", text: "5 kg in più, stesso controllo.", dose: { sets: 3, reps: 10, rest: 60, perSide: true }, phase: 3 }
+      ],
+      martial: "Gli adduttori chiudono le gambe nelle prese a terra e frenano la gamba nei cambi di direzione: il ginocchio non scappa né dentro né fuori."
+    },
+    {
+      id: "un-polpacci", area: "legs", gear: "unica", name: "Polpacci alla barra del cavo basso",
+      goal: "Polpacci forti per correre e saltare: assorbono l'atterraggio prima che arrivi al ginocchio.",
+      how: "Barra agganciata al cavo basso, in piedi di fronte all'Unica con le braccia tese: sali sulle punte e scendi lento, si muovono solo le caviglie.",
+      steps: [
+        "Barra al gancio basso, carico leggero. In piedi di fronte all'Unica, piedi alla larghezza delle anche.",
+        "Prendi la barra con i palmi verso il basso, mani alla larghezza delle spalle, braccia e gambe tese.",
+        "Sali sulle punte più in alto che puoi in 1 secondo e tieni 1 secondo.",
+        "Scendi in 3 secondi fino al tallone a terra."
+      ],
+      cues: [
+        "Peso sull'alluce e sul secondo dito, non sul bordo esterno.",
+        "Gambe tese ma non bloccate: lavorano le caviglie.",
+        "Le braccia tengono la barra, non tirano."
+      ],
+      errors: [
+        { e: "Caviglie che si aprono in fuori", fix: "Meno carico, spingi sull'alluce." },
+        { e: "Rimbalzo in basso", fix: "1 secondo fermo con il tallone a terra." }
+      ],
+      dose: { sets: 3, reps: 15, rest: 45 },
+      levels: [
+        { name: "Carico leggero", text: "Il peso più basso del pacco, due gambe." },
+        { name: "Carico medio", text: "5–10 kg in più.", dose: { sets: 3, reps: 12, rest: 60 } },
+        { name: "Più peso sull'operata", text: "Il piede sano appena appoggiato davanti: lavora quasi solo l'operata.", dose: { sets: 3, reps: 10, rest: 60, perSide: true }, phase: 3 }
+      ],
+      martial: "Il polpaccio carica il saltello del gioco di gambe e il passo che porta il pugno: caviglie forti, ginocchio protetto all'atterraggio."
+    },
+    {
+      id: "un-tirata", area: "upper", gear: "unica", name: "Tirata al petto al cavo basso",
+      goal: "Spalle e trapezi: il deltoide che tiene le braccia alte in guardia per tutto il round.",
+      how: "Barra al cavo basso, in piedi di fronte all'Unica: tiri la barra lungo il corpo fino al petto con i gomiti che salgono, mai sopra le spalle.",
+      steps: [
+        "Barra al gancio basso, carico leggero. In piedi di fronte all'Unica, presa con i palmi verso il basso.",
+        "Mani a una spanna l'una dall'altra, braccia tese, ginocchia morbide.",
+        "Tira la barra vicino al corpo fino all'altezza del petto, gomiti in fuori e in alto, in 1–2 secondi.",
+        "Scendi in 3 secondi fino a braccia tese."
+      ],
+      cues: [
+        "Gomiti più alti delle mani, ma mai sopra le spalle.",
+        "Schiena dritta: niente slancio e niente arco.",
+        "Spalle basse all'inizio di ogni ripetizione."
+      ],
+      errors: [
+        { e: "Fastidio davanti alla spalla", fix: "Fermati più in basso e allarga un po' la presa." },
+        { e: "Schiena che si inarca", fix: "Carico più basso, pancia contratta." }
+      ],
+      dose: { sets: 3, reps: "12–15", rest: 60 },
+      safety: "Il manuale porta la barra fino al mento: qui ti fermi al petto, con i gomiti al massimo all'altezza delle spalle, più comodo per l'articolazione.",
+      levels: [
+        { name: "Carico leggero", text: "Per imparare il movimento." },
+        { name: "Carico medio", text: "Le ultime 2 ripetizioni dure.", dose: { sets: 3, reps: "10–12", rest: 75 } },
+        { name: "Pausa in alto", text: "1 secondo fermo con la barra al petto.", dose: { sets: 3, reps: 10, rest: 75 } }
+      ],
+      martial: "Spalle che reggono le braccia alte per tutto il round: la guardia cade quando il deltoide è stanco."
+    },
+    {
+      id: "un-alzate-dietro", area: "upper", gear: "unica", name: "Alzate a 90° al cavo basso",
+      goal: "Deltoide posteriore e muscoli fra le scapole: tengono le spalle indietro e bilanciano tutti i pugni in avanti.",
+      how: "Di fianco all'Unica, busto piegato in avanti quasi parallelo a terra e una mano sull'imbottitura: con l'altra porti la maniglia del cavo basso da sotto il corpo in fuori, fino all'altezza della spalla.",
+      steps: [
+        "Maniglia al gancio basso, carico molto leggero. Di fianco all'Unica, la mano vicina sull'imbottitura.",
+        "Piegati in avanti dall'anca con la schiena dritta, ginocchia morbide: la maniglia parte sotto di te, fra le gambe.",
+        "Porta il braccio in fuori con il gomito appena piegato fino all'altezza della spalla, in 2 secondi.",
+        "Torna in 3 secondi. Poi giri e fai l'altro braccio."
+      ],
+      cues: [
+        "Si muove solo la spalla: il busto resta fermo.",
+        "Stringi le scapole in alto per 1 secondo.",
+        "Collo lungo, sguardo a terra."
+      ],
+      errors: [
+        { e: "Busto che ruota per aiutarsi", fix: "Carico più basso: è un esercizio di precisione, non di forza." },
+        { e: "Schiena che si arrotonda", fix: "Piegati meno e spingi il sedere indietro." }
+      ],
+      dose: { sets: 3, reps: 12, rest: 45, perSide: true },
+      safety: "Il manuale la indica per chi è già allenato: parti dal peso più basso del pacco. Da piegato il peso è su tutte e due le gambe: ginocchia morbide, nessuna torsione.",
+      levels: [
+        { name: "Carico più basso", text: "Il primo peso del pacco, movimento lento." },
+        { name: "Tenuta in alto", text: "1 secondo fermo con il braccio all'altezza della spalla.", dose: { sets: 3, reps: 10, rest: 45, perSide: true } },
+        { name: "Carico medio", text: "5 kg in più, stesso controllo.", dose: { sets: 3, reps: 10, rest: 60, perSide: true } }
+      ],
+      martial: "Le spalle dietro riportano indietro il pugno e tengono la postura alta: senza, la guardia si chiude in avanti."
+    },
+    {
+      id: "un-pulley", area: "upper", gear: "unica", name: "Pulley seduto a terra",
+      goal: "Dorsali e muscoli fra le scapole con una tirata lunga da seduto: la schiena lavora e il ginocchio resta scarico.",
+      how: "Maniglia al cavo basso, seduto sul tappetino di fronte all'Unica con i piedi sul poggiapiedi e le ginocchia appena piegate: tiri la maniglia al petto con il busto dritto.",
+      steps: [
+        "Maniglia del pulley al gancio basso, poggiapiedi estratto e fermato con il perno.",
+        "Seduto sul tappetino, piedi sul poggiapiedi, ginocchia appena piegate, busto dritto.",
+        "Tira la maniglia verso il petto portando i gomiti dietro e stringendo le scapole, in 1–2 secondi.",
+        "Torna in 3 secondi fino a braccia tese senza piegarti in avanti."
+      ],
+      cues: [
+        "Il busto resta fermo: niente dondolio.",
+        "Prima le scapole, poi i gomiti.",
+        "Spalle basse, lontane dalle orecchie."
+      ],
+      errors: [
+        { e: "Busto che va avanti e indietro", fix: "Carico più basso, busto dritto." },
+        { e: "Spalle che salgono", fix: "Spingi le spalle in basso prima di tirare." }
+      ],
+      dose: { sets: 3, reps: "12–15", rest: 75 },
+      safety: "Per sederti e rialzarti da terra tieniti al telaio e scendi sulla gamba sana. Se il ginocchio non si piega ancora abbastanza, tieni le gambe più distese.",
+      levels: [
+        { name: "Carico leggero", text: "Per imparare il movimento." },
+        { name: "Carico medio", text: "Le ultime 2 ripetizioni dure.", dose: { sets: 3, reps: "10–12", rest: 90 } },
+        { name: "Pausa al petto", text: "2 secondi fermo con la maniglia al petto.", dose: { sets: 4, reps: 8, rest: 90 } }
+      ],
+      martial: "La tirata lunga è il ritorno del pugno e la presa che porta a te l'avversario nel clinch."
+    },
+    {
+      id: "un-curl-piedi", area: "upper", gear: "unica", name: "Curl in piedi al cavo basso",
+      goal: "Bicipiti con il cavo che tira per tutto il movimento: braccia e presa per il clinch.",
+      how: "Barra al cavo basso, in piedi di fronte all'Unica con i palmi verso di te: pieghi i gomiti fino alle spalle senza muoverli.",
+      steps: [
+        "Barra al gancio basso, carico leggero. In piedi di fronte all'Unica, ginocchia appena piegate.",
+        "Palmi verso di te, mani alla larghezza delle spalle, braccia tese.",
+        "Porta la barra verso le spalle in 2 secondi, gomiti fermi ai fianchi.",
+        "Scendi in 3 secondi fino a braccia tese."
+      ],
+      cues: [
+        "I gomiti non vanno avanti.",
+        "Schiena ferma: niente slancio.",
+        "Polsi dritti."
+      ],
+      errors: [
+        { e: "Busto che va indietro", fix: "Carico più basso." },
+        { e: "Gomiti che salgono", fix: "Gomiti incollati ai fianchi." }
+      ],
+      dose: { sets: 3, reps: "10–12", rest: 60 },
+      levels: [
+        { name: "Carico leggero", text: "Per imparare il movimento." },
+        { name: "Carico medio", text: "Le ultime 2 ripetizioni dure.", dose: { sets: 3, reps: "8–10", rest: 75 } },
+        { name: "Discesa lenta", text: "Discesa in 4 secondi.", dose: { sets: 3, reps: 8, rest: 75 } }
+      ],
+      martial: "Bicipiti e avambracci tengono la presa sul collo e sul braccio dell'avversario."
+    },
+    {
+      id: "un-kickback", area: "upper", gear: "unica", name: "Tricipiti a 90° al cavo basso",
+      goal: "Il tricipite che stende il gomito fino in fondo: lo stesso gesto della fine del pugno.",
+      how: "Maniglia al cavo basso, busto piegato in avanti quasi parallelo a terra e una mano sull'imbottitura: stendi l'avambraccio indietro tenendo il gomito vicino al fianco.",
+      steps: [
+        "Maniglia al gancio basso, carico leggero. In piedi di fronte all'Unica.",
+        "Piegati in avanti dall'anca, schiena dritta, ginocchia morbide, una mano sull'imbottitura.",
+        "Gomito al fianco: stendi l'avambraccio indietro fino a braccio dritto, in 1–2 secondi.",
+        "Torna in 2–3 secondi fino a 90°. Poi l'altro braccio."
+      ],
+      cues: [
+        "Il gomito resta fermo vicino al fianco.",
+        "Stringi 1 secondo a braccio teso.",
+        "Schiena piatta, collo lungo."
+      ],
+      errors: [
+        { e: "Gomito che scende e sale", fix: "Meno carico: si muove solo l'avambraccio." },
+        { e: "Schiena che si arrotonda", fix: "Spingi il sedere indietro, mano ferma sull'imbottitura." }
+      ],
+      dose: { sets: 3, reps: 12, rest: 45, perSide: true },
+      levels: [
+        { name: "Carico leggero", text: "Per imparare il movimento." },
+        { name: "Tenuta a braccio teso", text: "1 secondo fermo in fondo.", dose: { sets: 3, reps: 10, rest: 45, perSide: true } },
+        { name: "Carico medio", text: "5 kg in più, stesso controllo.", dose: { sets: 3, reps: 10, rest: 60, perSide: true } }
+      ],
+      martial: "Il pugno arriva quando il gomito si stende del tutto: il tricipite dà lo schiocco finale del diretto."
+    },
+    {
+      id: "un-pullover", area: "core", gear: "unica", name: "Pullover alla lat machine",
+      goal: "Dorsali e addome insieme: le braccia scendono a gomiti piegati e la pancia tiene fermo il busto.",
+      how: "Barra della lat machine al gancio, seduto con la schiena allo schienale: mani vicine e gomiti piegati a 90°, porti la barra dall'alto fino sotto il petto senza aprire i gomiti.",
+      steps: [
+        "Barra della lat machine al gancio, carico leggero. Seduto con la schiena allo schienale.",
+        "Mani vicine sulla barra, gomiti piegati a 90° e alti davanti al viso.",
+        "Porta la barra in basso fino sotto il petto tenendo i gomiti allo stesso angolo, in 2 secondi; espira e stringi la pancia.",
+        "Torna su in 3 secondi senza staccare la schiena."
+      ],
+      cues: [
+        "L'angolo dei gomiti non cambia: lavorano spalle e dorsali, non i tricipiti.",
+        "Costole giù: la pancia tiene ferma la schiena.",
+        "Schiena sempre allo schienale."
+      ],
+      errors: [
+        { e: "Gomiti che si aprono e si stendono", fix: "Carico più basso: tieni i 90°." },
+        { e: "Schiena che si stacca", fix: "Espira e contrai la pancia mentre tiri." }
+      ],
+      dose: { sets: 3, reps: 12, rest: 60 },
+      levels: [
+        { name: "Carico leggero", text: "Per imparare il movimento." },
+        { name: "Risalita lenta", text: "Su in 4 secondi.", dose: { sets: 3, reps: 10, rest: 60 } },
+        { name: "Carico medio", text: "5 kg in più, stesso controllo.", dose: { sets: 3, reps: 10, rest: 75 } }
+      ],
+      martial: "Tirare in basso con la pancia contratta è il gesto delle prese e delle proiezioni: dorsali e addome lavorano insieme."
+    },
+
     /* ------------------------------------------------------------------ PARTE ALTA */
     {
       id: "floor-press", area: "upper", name: "Distensioni a terra con manubri",
@@ -2413,15 +2664,17 @@
     // la scheda con la Technogym Unica e il tapis roulant (senza Unica: SESSIONS_BASE).
     // Ogni sessione = riscaldamento (warmup) + esercizi del gruppo + stretching finale (cooldown).
     legs: {
-      1: ["slr", "un-legext", "sedia", "ponte", "un-abduzione", "equilibrio"],
-      2: ["un-legext", "split-squat", "step-down", "stacco-rumeno", "un-curl-gamba"],
-      3: ["pogo", "atterraggio", "un-legext", "split-squat", "corsa"],
-      4: ["agilita", "salto-una-gamba", "un-legext", "split-squat", "tm-round"]
+      // sull'Unica tutto quello che si può; restano a corpo libero solo gli esercizi in appoggio
+      // (sedia, affondi, gradino, equilibrio, salti, corsa), che una macchina da seduti non sostituisce
+      1: ["slr", "un-legext", "sedia", "un-calcio-dietro", "un-abduzione", "equilibrio"],
+      2: ["un-legext", "split-squat", "step-down", "un-curl-gamba", "un-calcio-dietro", "un-polpacci"],
+      3: ["pogo", "atterraggio", "un-legext", "split-squat", "un-curl-gamba", "corsa"],
+      4: ["agilita", "salto-una-gamba", "un-legext", "split-squat", "un-adduzione", "tm-round"]
     },
-    chest: ["un-chest", "un-pec", "piegamenti", "un-shoulder"],
-    back: ["un-lat", "un-row", "ytw", "contadino"],
-    arms: ["un-curl-braccia", "un-tricipiti", "curl", "alzate-laterali"],
-    core: ["un-crunch", "dead-bug", "un-taglio", "plank-laterale"],
+    chest: ["un-chest", "un-pec", "un-shoulder", "un-tirata"],
+    back: ["un-lat", "un-row", "un-pulley", "un-alzate-dietro"],
+    arms: ["un-curl-braccia", "un-curl-piedi", "un-tricipiti", "un-kickback"],
+    core: ["un-crunch", "un-pullover", "un-taglio", "plank-laterale"],
     // per le gambe il blocco sul tapis cambia con la fase: passo, all'indietro, di lato
     warmup: {
       legs: { 1: ["tm-cammino", "risc-anche"], 2: ["tm-indietro", "risc-anche"], 3: ["tm-laterale", "risc-anche"], 4: ["tm-laterale", "risc-anche"] },
@@ -2582,6 +2835,7 @@
     jones: { label: "Jones AM, Doust JH. A 1% treadmill grade most accurately reflects the energetic cost of outdoor running. J Sports Sci 1996;14(4):321–327.", url: "https://pubmed.ncbi.nlm.nih.gov/8887211/" },
     rambaud: { label: "Rambaud AJM, Ardern CL, Thoreux P, Regnaux JP, Edouard P. Criteria for return to running after anterior cruciate ligament reconstruction: a scoping review. Br J Sports Med 2018;52(22):1437–1444.", url: "https://pubmed.ncbi.nlm.nih.gov/29720478/" },
     vasconcelos: { label: "Vasconcelos BB, Protzen GV, Galliano LM, Kirk C, Del Vecchio FB. Effects of high-intensity interval training in combat sports: a systematic review with meta-analysis. J Strength Cond Res 2020;34(3):888–900.", url: "https://pubmed.ncbi.nlm.nih.gov/31904713/" },
+    unicamanual: { label: "Technogym. Unica, manuale d'uso: i 21 esercizi con le stazioni, la cavigliera e la barra al gancio basso, e le avvertenze di sicurezza.", url: "https://manualmachine.com/technogym/unica/20172276-user-manual" },
     technogym: { label: "Technogym. Unica, la multistazione per la casa: scheda del prodotto (pacco pesi da 5 a 90 kg a passi di 5 kg, ganci alto e basso, cavigliera, più di 50 esercizi).", url: "https://www.technogym.com/it-IT/product/unica_M310.html" },
     who: { label: "Bull FC e colleghi. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54(24):1451–1462.", url: "https://bjsm.bmj.com/content/54/24/1451" },
     schoenfeld2019: { label: "Schoenfeld BJ, Grgic J, Krieger J. How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency. J Sports Sci 2019;37(11):1286–1295.", url: "https://vuir.vu.edu.au/38370/" },
@@ -2679,12 +2933,13 @@
       title: "Tutto il corpo con l'Unica e il tapis",
       lead: "L'Unica dà un carico che sale di 5 kg alla volta per gambe, petto, schiena e spalle; il tapis entra nella scheda dove serve: per scaldarsi, per rieducare il passo e per il fiato.",
       body: [
-        "Nella scheda l'Unica prende il posto dei manubri dove lavora meglio: leg extension per il quadricipite dell'operata (da 90° a 45° all'inizio, poi tutto l'arco, poi una gamba alla volta), apertura laterale e flessione della gamba al cavo con la cavigliera; chest press, croci e shoulder press per petto e spalle; lat machine e rematore per la schiena; curl e tricipiti al cavo per le braccia; crunch al cavo e taglio dal basso per l'addome. Restano gli esercizi a corpo libero che allenano l'appoggio: seduto-in piedi, affondi, gradino, equilibrio.",
+        "La scheda usa l'Unica il più possibile, con le stazioni del suo manuale: petto e spalle (chest press, croci, shoulder press, tirata al petto), schiena (lat machine, rematore, pulley a terra, alzate a 90°) e braccia (curl seduto e in piedi, tricipiti al cavo alto e a 90°) sono tutte alla macchina; l'addome ha crunch, pullover e taglio dal basso più il plank laterale. Nelle gambe ci sono leg extension per il quadricipite dell'operata (da 90° a 45° all'inizio, poi tutto l'arco, poi una gamba alla volta), slancio indietro, apertura, chiusura e flessione della gamba con la cavigliera e i polpacci alla barra.",
+        "Restano a corpo libero solo gli esercizi in appoggio, che una macchina non sostituisce: seduto-in piedi, affondi, gradino, equilibrio, salti e corsa. Sono quelli che insegnano al ginocchio operato a reggere il peso del corpo, e sono il criterio per passare di fase.",
         "Il tapis sta dentro le sessioni, non a parte: ogni sessione si apre con 5–6 minuti di camminata sul nastro (nel giorno delle gambe all'indietro in fase 2 e a passi laterali in fase 3 e 4); la sessione delle gambe porta anche la corsa (fase 3) e i round in salita (fase 4). Corsa, salti e scatti restano solo nel giorno delle gambe: negli altri giorni il ginocchio lavora senza impatto. La camminata in salita resta fra gli esercizi delle gambe, per i giorni di riposo attivo.",
         "Per la salute l'Organizzazione mondiale della sanità consiglia agli adulti 150–300 minuti a settimana di attività moderata (o 75–150 di attività intensa) e almeno due giorni di esercizi di forza (Bull 2020): con questa scheda li superi. Per le arti marziali, nella meta-analisi di Vasconcelos (2020) gli allenamenti a intervalli intensi hanno alzato il massimo consumo di ossigeno sia negli sport di colpi sia nella lotta.",
         "Sicurezza. Unica: regola sedile e leve prima di caricare, parti dal peso più basso, mani lontane dal pacco pesi e dai cavi in movimento. Tapis: clip della chiave sempre agganciata, si sale e si scende dalle pedane con il nastro lento, mai in discesa. Se una delle due macchine non c'è, in «Perché» lo dici e la scheda torna ai manubri o alla corsa fuori."
       ],
-      sources: ["technogym", "moon", "perriman", "who", "vasconcelos", "schoenfeld"]
+      sources: ["technogym", "unicamanual", "moon", "perriman", "who", "vasconcelos", "schoenfeld"]
     },
     {
       id: "divisa",
@@ -2692,7 +2947,7 @@
       lead: "Sessioni brevi quasi ogni giorno: un gruppo per volta, le gambe ogni tre giorni e mai due giorni di fila.",
       body: [
         "La rotazione è gambe, petto e spalle, schiena, gambe, braccia, addome, poi ricomincia. Le gambe tornano ogni tre giorni: il ginocchio operato ha bisogno di lavoro frequente, ma anche di un giorno per recuperare dopo carico, salti e corsa. Spalle e braccia lavorano anche negli altri giorni (le spalle e i tricipiti spingendo con il petto, i bicipiti tirando con la schiena), quindi ogni muscolo della parte alta si allena circa due volte ogni sei giorni.",
-        "Quante volte alleni un muscolo conta meno del lavoro totale: nella meta-analisi di Schoenfeld (2019), a parità di serie settimanali allenare un muscolo una, due o tre volte a settimana ha dato la stessa crescita, mentre con più sedute è più facile fare più serie. Per questo qui le sessioni sono corte (25–35 minuti, le gambe 40–55) e frequenti.",
+        "Quante volte alleni un muscolo conta meno del lavoro totale: nella meta-analisi di Schoenfeld (2019), a parità di serie settimanali allenare un muscolo una, due o tre volte a settimana ha dato la stessa crescita, mentre con più sedute è più facile fare più serie. Per questo qui le sessioni sono corte (30–35 minuti, le gambe 45–60 con la corsa delle fasi 3 e 4) e frequenti.",
         "Se salti un giorno, il giorno dopo l'app propone due sessioni brevi, una dopo l'altra o in due momenti, così il giro non resta indietro. Mai tre: se salti due giorni o più si riprende con una sola. Dopo sei giorni di fila arriva un giorno di riposo attivo, con camminata e routine di estensione. Le gambe non vengono mai proposte due giorni di fila, nemmeno per recuperare.",
         "Riscaldamento: 5–6 minuti di camminata sul tapis e 2–3 minuti di mobilità per le parti che lavorano. Nella revisione di Fradkin (2010) riscaldarsi ha migliorato la prestazione in quasi tutti i casi studiati. Il riscaldamento è fatto di movimenti, non di posizioni tenute: nella revisione di Behm (2016) lo stretching dinamico subito prima dell'attività dà un piccolo vantaggio, quello statico lungo (60 secondi o più per muscolo) una piccola perdita.",
         "Stretching finale: posizioni tenute 30 secondi, due volte per lato, a muscoli caldi. Secondo Behm (2016) lo stretching statico aumenta l'ampiezza di movimento ma non ha un effetto chiaro sugli infortuni, e il guadagno del momento dura meno di mezz'ora: per diventare più flessibile conta la costanza di ogni giorno in «Estensione e calci»; lo stretching di fine sessione serve a tornare calmo e a mantenere.",
@@ -2750,6 +3005,9 @@
     "un-legext": { frusta: 3 }, "un-abduzione": { appoggio: 2, aperti: 2 }, "un-curl-gamba": { frusta: 1, potenza: 1 },
     "un-chest": { guardia: 3 }, "un-row": { guardia: 2 }, "un-shoulder": { guardia: 2 }, "un-lat": { guardia: 2 }, "un-taglio": { guardia: 2, potenza: 2 },
     "un-pec": { guardia: 2 }, "un-curl-braccia": { guardia: 2 }, "un-tricipiti": { guardia: 3 }, "un-crunch": { guardia: 1, potenza: 1 },
+    "un-calcio-dietro": { potenza: 2, frusta: 1, appoggio: 1 }, "un-adduzione": { aperti: 2, appoggio: 1 }, "un-polpacci": { appoggio: 2, potenza: 1 },
+    "un-tirata": { guardia: 2 }, "un-alzate-dietro": { guardia: 2 }, "un-pulley": { guardia: 2 }, "un-curl-piedi": { guardia: 2 }, "un-kickback": { guardia: 2 },
+    "un-pullover": { guardia: 1, potenza: 1 },
     "risc-anche": { alti: 1, aperti: 1, appoggio: 1 }, "risc-braccia": { guardia: 1 }, "risc-busto": { potenza: 1, guardia: 1 },
     "st-quadricipite": { frusta: 2, alti: 1 }, "st-petto": { guardia: 1 }, "st-dorsali": { guardia: 1 }, "st-braccia": { guardia: 1 },
     "st-cobra": { potenza: 1 }, "st-fianchi": { aperti: 1, potenza: 1 }

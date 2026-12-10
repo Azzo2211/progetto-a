@@ -155,7 +155,7 @@
   /* ------------------------------------------------------------ l'omino */
   const demoCache = new Map();
   // vista di partenza dell'omino: i movimenti di lato si capiscono meglio da davanti
-  const DEMO_VIEW = { "slancio-laterale": "front", "tm-cammino": "side", "tm-salita": "side", "tm-indietro": "side", "tm-laterale": "side", "tm-round": "side", "corsa": "side", "un-legext": "side", "un-abduzione": "front", "un-curl-gamba": "side", "un-chest": "side", "un-row": "side", "un-curl-braccia": "side", "un-tricipiti": "side", "risc-braccia": "front", "st-petto": "front", "st-braccia": "front", "st-fianchi": "front" };
+  const DEMO_VIEW = { "slancio-laterale": "front", "tm-cammino": "side", "tm-salita": "side", "tm-indietro": "side", "tm-laterale": "side", "tm-round": "side", "corsa": "side", "un-legext": "side", "un-abduzione": "front", "un-curl-gamba": "side", "un-chest": "side", "un-row": "side", "un-curl-braccia": "side", "un-tricipiti": "side", "risc-braccia": "front", "st-petto": "front", "st-braccia": "front", "st-fianchi": "front", "un-calcio-dietro": "side", "un-adduzione": "front", "un-polpacci": "side", "un-tirata": "side", "un-alzate-dietro": "front", "un-pulley": "side", "un-curl-piedi": "side", "un-kickback": "side", "un-pullover": "side" };
   function demoOf(e) {
     if (demoCache.has(e.id)) return demoCache.get(e.id);
     let out = null;
@@ -503,11 +503,13 @@
   }
 
   /* ------------------------------------------------------------ timer */
-  function phasesFor(d) {
+  // per le gambe si parte dall'operata; per braccia, spalle e tronco basta «un lato», poi l'altro
+  function phasesFor(d, area) {
     const out = [];
     const sets = d.sets || 1;
+    const first = area === "legs" || area === "ext" || area === "kick" ? "gamba o lato operato" : area ? "primo lato" : "gamba o lato operato";
     for (let s = 1; s <= sets; s += 1) {
-      const sides = d.perSide ? ["gamba o lato operato", "l'altro lato"] : [""];
+      const sides = d.perSide ? [first, "l'altro lato"] : [""];
       const task = Array.isArray(d.tasks) ? d.tasks[s - 1] || "" : "";
       sides.forEach((side, si) => {
         if (d.work != null) out.push({ type: "work", secs: d.work, set: s, side, task });
@@ -522,7 +524,8 @@
     const key = `${id}|${lv}|${JSON.stringify(dose)}`;
     if (ui.timer && ui.timer.key === key) return ui.timer;
     stopTimer();
-    const phases = phasesFor(dose);
+    const ex = E.EX.get(id);
+    const phases = phasesFor(dose, ex && ex.area);
     ui.timer = { key, phases, i: 0, left: phases[0].secs || 0, running: false, endsAt: 0, tick: null, finished: false, sets: dose.sets || 1 };
     return ui.timer;
   }
@@ -919,7 +922,7 @@
       </article>
       <article class="rc-card rc-mine" id="rcTmCard">
         <div class="rc-card-head"><h3>La tua attrezzatura</h3>${ui.tmEdit ? "" : `<button type="button" class="def-ghost" data-r="tm-edit">Modifica</button>`}</div>
-        ${ui.tmEdit ? tmForm(l, false) : `${gearSummary(l).map((t) => `<p>${esc(t)}</p>`).join("")}<p class="def-note">L'Unica fa leg extension, apertura e flessione della gamba al cavo, chest press, croci, shoulder press, lat machine, rematore, curl, tricipiti, crunch e il taglio dal basso. Il tapis sta dentro le sessioni: apre ognuna con la camminata di riscaldamento e nel giorno delle gambe porta anche i passi all'indietro e di lato, la corsa e i round.</p>`}
+        ${ui.tmEdit ? tmForm(l, false) : `${gearSummary(l).map((t) => `<p>${esc(t)}</p>`).join("")}<p class="def-note">La scheda usa l'Unica il più possibile: leg extension, slancio, apertura, chiusura e flessione della gamba al cavo, polpacci, chest press, croci, shoulder press, tirata, lat machine, rematore, pulley, alzate a 90°, curl, tricipiti, crunch, pullover e il taglio dal basso. Il tapis sta dentro le sessioni: apre ognuna con la camminata di riscaldamento e nel giorno delle gambe porta anche i passi all'indietro e di lato, la corsa e i round.</p>`}
       </article>` : ""}
       <div class="rc-lessons">${D.LESSONS.map((x) => `
         <article class="rc-card rc-lesson">
