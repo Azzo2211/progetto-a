@@ -44,6 +44,17 @@
     "corsa": [["Camminata veloce sul nastro, 1%", "rec.tmWalk*2"], ["Corsa leggera: riesci a parlare", "rec.tmRun*2"], ["Passi corti e frequenti", "rec.tmRun*2"], ["Camminata lenta, poi scendi", "rec.tmWalk", "rec.tmStepOff"]],
     "agilita": [["Corsa a otto intorno a due oggetti", "gen.jog*2"], ["Passi laterali scivolati", "rec.shuffle*2"], ["Corsa, frenata in due tempi, ritorno", "gen.jog", "rec.brake"], ["Velocità del livello", "rec.shuffle", "rec.brake"]],
     "salto-una-gamba": [["Sull'operata, mani ai fianchi", "rec.oneLeg"], ["Saltello basso, atterraggio morbido", "rec.hopR"], ["Ginocchio sopra il piede", "rec.hopR"], ["Confronta con la gamba sana", "rec.oneLegSwitch"]],
+    /* riscaldamento */
+    "risc-anche": [["Cerchi d'anca, mani sui fianchi", "rec.wHip*2"], ["Oscillazioni avanti e indietro, mano al telaio", "rec.wSwing*2"], ["Mezzi piegamenti, ginocchia sopra le punte", "rec.wSquat*2"], ["Poi subito al primo esercizio", "rec.wSquat"]],
+    "risc-braccia": [["Cerchi delle braccia tese", "rec.wArmCircle*2"], ["Aperture e incroci davanti al petto", "rec.wArmOpen*2"], ["Polsi, gomiti e spalle", "rec.wArmLoose*2"], ["Poi una serie di prova leggera", "rec.wArmOpen"]],
+    "risc-busto": [["Rotazioni con i piedi fermi", "rec.wTwist*2"], ["Inclinazioni laterali, un braccio in alto", "rec.wBend"], ["Piegamenti dall'anca, schiena dritta", "rec.wHinge*2"], ["Tre respiri lunghi, poi via", "rec.wBreath"]],
+    /* stretching finale */
+    "st-quadricipite": [["Mano al telaio, peso sulla gamba d'appoggio", "rec.sQuadSet"], ["Tallone verso il sedere, anche con l'asciugamano", "rec.sQuad"], ["Ginocchia vicine, bacino in dentro", "rec.sQuad"], ["Tieni respirando, poi l'altra gamba", "rec.sQuad"]],
+    "st-petto": [["Avambraccio al telaio, gomito alla spalla", "rec.sChestSet"], ["Piccolo passo avanti", "rec.sChest"], ["Ruota il busto dall'altra parte", "rec.sChest"], ["Tieni respirando, poi l'altro braccio", "rec.sChest"]],
+    "st-dorsali": [["Mani al telaio all'altezza dei fianchi", "rec.sLatSet"], ["Passi indietro, braccia e busto in linea", "rec.sLat"], ["Sedere indietro, petto verso terra", "rec.sLat"], ["Ai livelli alti, sedere a destra e a sinistra", "rec.sLatSide"]],
+    "st-braccia": [["Tricipite: mano tra le scapole", "rec.sTri"], ["L'altra mano spinge piano il gomito", "rec.sTri"], ["Bicipite: palmo al telaio, braccio teso", "rec.sBi"], ["Ruota il busto, poi l'altro braccio", "rec.sBi"]],
+    "st-cobra": [["A pancia in giù, mani sotto le spalle", "rec.sCobraSet"], ["Petto su, il bacino resta a terra", "rec.sCobraLow", "rec.sCobra"], ["Spalle basse, sguardo avanti", "rec.sCobra"], ["Tieni respirando, poi scendi piano", "rec.sCobraDown"]],
+    "st-fianchi": [["Piedi larghi, ginocchia morbide", "rec.sSideSet"], ["Un braccio sopra la testa", "rec.sSideArm"], ["Piegati di lato senza ruotare", "rec.sSide"], ["Tieni respirando, poi l'altro lato", "rec.sSide"]],
     /* sul tapis roulant */
     "tm-cammino": [["Clip agganciata, piedi sulle pedane", "rec.tmOn"], ["Sul nastro tenendo i corrimano", "rec.tmStepOn", "rec.tmRailWalk"], ["Tallone a ginocchio dritto, poi spingi", "rec.tmHeel*2"], ["Rallenta, piedi sulle pedane, ferma", "rec.tmStepOff"]],
     "tm-salita": [["Clip agganciata, sali in piano", "rec.upOn"], ["Alza la pendenza un poco alla volta", "rec.upWalk*2"], ["Busto alto, passi corti, piede intero", "rec.upWalk*2"], ["Alla fine pendenza a zero, passo lento", "rec.upSlow*2"]],
@@ -59,6 +70,10 @@
     "un-shoulder": [["Maniglie all'altezza delle spalle", "rec.unPressSet"], ["Schiena appoggiata, pancia contratta", "rec.unPressSet"], ["Spingi in alto senza inarcare", "rec.unPress"], ["Scendi fino al mento in 3 secondi", "rec.unPress"]],
     "un-lat": [["Barra al gancio alto, presa larga", "rec.unLatSet"], ["Petto alto, braccia tese", "rec.unLatSet"], ["Tira al petto alto con i gomiti", "rec.unLat"], ["Riporta su in 3 secondi", "rec.unLat"]],
     "un-taglio": [["Maniglia al gancio basso, piedi larghi", "rec.unChopSet"], ["Ginocchia morbide che guardano avanti", "rec.unChopSet"], ["In diagonale sopra la spalla lontana", "rec.unChop"], ["Torna in 2 secondi frenando", "rec.unChop"]],
+    "un-pec": [["Leve all'altezza delle spalle", "rec.unPecSet"], ["Schiena allo schienale, scapole indietro", "rec.unPecSet"], ["Chiudi le braccia e stringi 1 secondo", "rec.unPec"], ["Riapri in 3 secondi", "rec.unPec"]],
+    "un-curl-braccia": [["Ascelle sul bordo del cuscino", "rec.unArmCurlSet"], ["Palmi in su, braccia quasi tese", "rec.unArmCurlSet"], ["Maniglie verso le spalle in 2 secondi", "rec.unArmCurl"], ["Giù in 3 secondi, braccia appoggiate", "rec.unArmCurl"]],
+    "un-tricipiti": [["Barra al gancio alto, presa stretta", "rec.unTriSet"], ["Un passo indietro, gomiti ai fianchi", "rec.unTriSet"], ["Spingi fino a braccia tese", "rec.unTri"], ["Risali in 3 secondi fino a 90°", "rec.unTri"]],
+    "un-crunch": [["Maniglie ai lati della testa", "rec.unCrunchSet"], ["Espira e arrotola il busto", "rec.unCrunch"], ["Stringi la pancia 1 secondo", "rec.unCrunch"], ["Torna su in 3 secondi", "rec.unCrunch"]],
     /* parte alta */
     "floor-press": [["Sdraiato a gambe distese", "rec.pressSet"], ["Manubri sopra il petto, polsi dritti", "rec.pressSet"], ["Gomiti a terra a 45 gradi", "rec.press"], ["Un attimo fermo e spingi in alto", "rec.press"]],
     "piegamenti": [["Mani poco più larghe delle spalle", "gen.plank"], ["Corpo dritto, gambe tese", "gen.plank"], ["Scendi in 2 secondi, gomiti a 45 gradi", "gen.pushup"], ["Spingi via il pavimento", "gen.pushup"]],

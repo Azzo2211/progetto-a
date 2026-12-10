@@ -62,7 +62,8 @@
   ];
   const TIME_HINT = { easy: "Comodo, potevo andare oltre", ok: "Impegnativo ma gestibile", hard: "Al limite, ho tenuto a fatica" };
   const RATE_LABEL = Object.fromEntries(RATE.map((r) => [r.v, r.label]));
-  const KINDS = ["ext", "kick", "legs", "upperA", "upperB", "martial"];
+  const GROUPS = ["legs", "chest", "back", "arms", "core"]; // la rotazione per gruppi
+  const KINDS = GROUPS.concat(["martial", "ext", "kick"]);
   const NO_RED = ["legs"]; // con il ginocchio rosso non si fanno
   const STRETCH = ["ext", "kick"];
   const GOAL = Object.fromEntries(D.MA_GOALS.map((g) => [g.id, g]));
@@ -120,13 +121,15 @@
   function doseText(d) {
     if (!d) return "";
     const side = d.perSide ? " per lato" : "";
-    const time = (s) => (s >= 60 && s % 60 === 0 ? `${s / 60} min` : s >= 60 ? `${Math.floor(s / 60)}:${pad(s % 60)} min` : `${s} s`);
+    // spazi che non vanno a capo fra numero e unità («10 s» resta intero)
+    const time = (s) => (s >= 60 && s % 60 === 0 ? `${s / 60}\u00a0min` : s >= 60 ? `${Math.floor(s / 60)}:${pad(s % 60)}\u00a0min` : `${s}\u00a0s`);
     const main = d.work != null ? (d.sets > 1 ? `${d.sets} × ${time(d.work)}${side}` : `${time(d.work)}${side}`) : d.sets > 1 ? `${d.sets} × ${d.reps}${side}` : `${d.reps}${side}`;
     return d.rest && d.sets > 1 ? `${main} · recupero ${time(d.rest)}` : main;
   }
   // la zona del corpo e, se serve, la macchina: «Gambe · Unica», «Gambe · Tapis»
   const areaLabel = (e) => {
     const gear = e.gear === "unica" ? "Unica" : e.belt && E.onTreadmill(lab(), e) ? "Tapis" : "";
+    if (e.area === "warm" && gear) return gear; // «Riscaldamento · Tapis» non sta nell'etichetta: basta «Tapis»
     return `${AREA[e.area]}${gear ? ` · ${gear}` : ""}`;
   };
   const kindTag = (e) => `<span class="ma-kind k-r-${e.area}">${esc(areaLabel(e))}</span>`;
@@ -152,7 +155,7 @@
   /* ------------------------------------------------------------ l'omino */
   const demoCache = new Map();
   // vista di partenza dell'omino: i movimenti di lato si capiscono meglio da davanti
-  const DEMO_VIEW = { "slancio-laterale": "front", "tm-cammino": "side", "tm-salita": "side", "tm-indietro": "side", "tm-laterale": "side", "tm-round": "side", "corsa": "side", "un-legext": "side", "un-abduzione": "front", "un-curl-gamba": "side", "un-chest": "side", "un-row": "side" };
+  const DEMO_VIEW = { "slancio-laterale": "front", "tm-cammino": "side", "tm-salita": "side", "tm-indietro": "side", "tm-laterale": "side", "tm-round": "side", "corsa": "side", "un-legext": "side", "un-abduzione": "front", "un-curl-gamba": "side", "un-chest": "side", "un-row": "side", "un-curl-braccia": "side", "un-tricipiti": "side", "risc-braccia": "front", "st-petto": "front", "st-braccia": "front", "st-fianchi": "front" };
   function demoOf(e) {
     if (demoCache.has(e.id)) return demoCache.get(e.id);
     let out = null;
@@ -376,11 +379,22 @@
     </svg>`;
   }
 
+  // parte della sessione: riscaldamento in testa, stretching in coda, il resto in mezzo
+  function partOf(items, i) {
+    const a = items[i].e.area;
+    if (a === "warm" || (items[i].e.belt && i < items.length - 1 && items.slice(i + 1).some((x) => x.e.area === "warm"))) return "warm";
+    if (a === "cool" || (i > 0 && items.slice(0, i).some((x) => x.e.area === "cool"))) return "cool";
+    return "main";
+  }
+  const PART_LABEL = { warm: "Riscaldamento", main: "Esercizi", cool: "Stretching finale" };
   function preview(items, l) {
-    return `<ol class="ma-preview">${items.map((x) => {
+    const li = (x) => {
       const t = l ? E.tmOf(l, x.e, x.lv) : null;
       return `<li>${kindTag(x.e)}<strong>${esc(x.e.name)}${t ? `<small class="rc-pv-tm">${esc(E.tmLine(t))}</small>` : ""}</strong><em>${esc(doseText(x.dose))}</em></li>`;
-    }).join("")}</ol>`;
+    };
+    const parts = items.map((x, i) => partOf(items, i));
+    if (!parts.some((p) => p !== "main")) return `<ol class="ma-preview">${items.map(li).join("")}</ol>`;
+    return ["warm", "main", "cool"].filter((p) => parts.includes(p)).map((p) => `<h4 class="rc-part">${PART_LABEL[p]}</h4><ol class="ma-preview">${items.filter((x, i) => parts[i] === p).map(li).join("")}</ol>`).join("");
   }
   const withEx = (s) => s.items.map((x) => ({ ...x, e: E.EX.get(x.id) }));
 
@@ -396,7 +410,7 @@
     const sugKind = sug.kind === "rest" ? "ext" : sug.kind;
     const kinds = KINDS;
     let kind = ui.pick && kinds.includes(ui.pick) ? ui.pick : sugKind;
-    if (red && NO_RED.includes(kind)) kind = "upperA";
+    if (red && NO_RED.includes(kind)) kind = NO_RED.includes(sugKind) ? "chest" : sugKind;
     const sess = E.buildSession(l, kind);
     const items = withEx(sess);
     const info = D.SESSION_INFO[kind];
@@ -406,17 +420,20 @@
     const next = pi.next;
     const met = next ? next.criteria.filter((c) => c.met === true).length : 1;
     const pct = next ? Math.round((met / next.criteria.length) * 100) : 100;
-    const minutes = Math.max(5, Math.round(items.reduce((s, x) => {
-      const d = x.dose;
-      const per = d.work != null ? d.work : 40;
-      return s + (d.sets || 1) * (per * (d.perSide ? 2 : 1) + (d.rest || 0));
-    }, 0) / 60));
-    const picker = `<div class="ma-sesspick rc-pick" role="group" aria-label="Allenamento di oggi" style="--rc-kinds:${kinds.length}">${kinds.map((k) => {
+    const minutes = E.sessionMinutes(l, kind);
+    const minsOf = (k) => (GROUPS.includes(k) && E.sessionMinutes(l, k)) || D.SESSION_INFO[k].minutes;
+    const picker = `<div class="ma-sesspick rc-pick" role="group" aria-label="Allenamento di oggi">${kinds.map((k) => {
       const off = red && NO_RED.includes(k);
-      const tag = k === sugKind ? (sug.done ? "fatto oggi" : "consigliato") : off ? "non oggi" : `${D.SESSION_INFO[k].minutes} min`;
+      const tag = doneToday.some((s) => s.kind === k) ? "fatto oggi" : k === sugKind && !sug.done ? "consigliato" : k === sug.second ? "poi questa" : off ? "non oggi" : `${minsOf(k)} min`;
       return `<button type="button" data-r="pick" data-kind="${k}" aria-pressed="${k === kind}" ${off ? "disabled" : ""}><strong>${esc(D.SESSION_INFO[k].short)}</strong><span>${tag}</span></button>`;
     }).join("")}</div>`;
-    const why = kind === sugKind ? sug.reason : kind === "ext" ? "La routine di estensione: prono appeso, tallone su rialzo e arco corto." : kind === "kick" ? "Allungamenti a ginocchio dritto e slanci lenti: recuperi gli ultimi gradi di estensione e intanto alzi i calci. Meglio a muscoli caldi, dopo l'allenamento." : kind === "martial" ? "Solo il blocco di tecnica marziale della tua fase." : "Scelto da te: va bene, ma tieni le gambe ad almeno un giorno di distanza.";
+    const why = kind === sugKind ? sug.reason
+      : kind === sug.second ? `La seconda sessione di oggi, per recuperare ieri: dopo ${lower(D.SESSION_INFO[sug.kind].label)}, anche in un altro momento della giornata.`
+      : kind === "ext" ? "La routine di estensione: prono appeso, tallone su rialzo e arco corto."
+      : kind === "kick" ? "Allungamenti a ginocchio dritto e slanci lenti: recuperi gli ultimi gradi di estensione e intanto alzi i calci. Meglio a muscoli caldi, dopo l'allenamento."
+      : kind === "martial" ? "La tecnica marziale della tua fase: da sola o dopo un gruppo, quando vuoi."
+      : kind === "legs" ? "Scelto da te: va bene, ma tieni le gambe ad almeno un giorno di distanza."
+      : "Scelto da te: va bene. La rotazione riparte dal gruppo che viene dopo questo.";
     const st = myStyles(l);
     const top = topUnion(st.ids);
     const sg = E.sessionGoals(items).slice(0, 4);
@@ -438,7 +455,7 @@
           <p>${esc(why)}</p>
           ${items.some((x) => E.onTreadmill(l, x.e)) && l.prefs.tm.kmh == null && l.prefs.tm.inc == null && !ui.tmLater ? tmAsk(l) : ""}
           ${gearNote(l, items)}
-          ${items.length ? preview(items, l) : `<p class="def-note">Con il ginocchio rosso oggi niente gambe: scegli la parte alta, la tecnica o la routine di estensione.</p>`}
+          ${items.length ? preview(items, l) : `<p class="def-note">Con il ginocchio rosso oggi niente gambe: scegli petto, schiena, braccia, addome, la tecnica o la routine di estensione.</p>`}
           ${maToday}
           <p class="ma-motto">«Ginocchio dritto, gambe forti, tecnica viva.»</p>
         </div>
@@ -461,7 +478,7 @@
     const row = (s) => {
       let action = "";
       if (STRETCH.includes(s.kind) && !s.done) action = `<button type="button" class="def-ghost" data-r="start" data-kind="${s.kind}">Inizia</button>`;
-      else if (s.id === "session" && !s.done && s.kind !== "rest") action = `<button type="button" class="def-ghost" data-r="start" data-kind="${s.kind}">Inizia</button>`;
+      else if ((s.id === "session" || s.id === "session2") && !s.done && s.kind !== "rest") action = `<button type="button" class="def-ghost" data-r="start" data-kind="${s.kind}">Inizia</button>`;
       else if (s.id === "test") action = `<button type="button" class="def-ghost" data-r="view" data-view="test">Apri i test</button>`;
       return `<li class="${s.done ? "done" : ""}"><span class="ma-dot" aria-hidden="true">${s.done ? "✓" : ""}</span><span class="rc-step-copy"><strong>${esc(s.title)}</strong><em>${s.done ? "fatto" : `${s.minutes} min`}</em></span>${action}</li>`;
     };
@@ -847,8 +864,11 @@
     if (kick.length) where.push(kick.length === 4 ? "estensione e calci" : `estensione e calci, fase ${kick[0]}${kick.length > 1 ? `-${kick[kick.length - 1]}` : ""}`);
     const legs = [1, 2, 3, 4].filter((n) => plan.legs[n].includes(id));
     if (legs.length) where.push(`gambe, fase ${legs.join("-")}`);
-    if (plan.upperA.includes(id)) where.push("parte alta A");
-    if (plan.upperB.includes(id)) where.push("parte alta B");
+    const warm = GROUPS.filter((k) => [].concat(...(Array.isArray(D.SESSIONS.warmup[k]) ? [D.SESSIONS.warmup[k]] : Object.values(D.SESSIONS.warmup[k]))).includes(id));
+    if (warm.length) where.push(`riscaldamento: ${warm.map((k) => lower(D.SESSION_INFO[k].short)).join(", ")}`);
+    ["chest", "back", "arms", "core"].forEach((k) => { if (plan[k].includes(id)) where.push(lower(D.SESSION_INFO[k].label)); });
+    const cool = GROUPS.filter((k) => D.SESSIONS.cooldown[k].includes(id));
+    if (cool.length) where.push(`stretching: ${cool.map((k) => lower(D.SESSION_INFO[k].short)).join(", ")}`);
     const mart = [1, 2, 3, 4].filter((n) => D.SESSIONS.martial[n].includes(id));
     if (mart.length) where.push(`tecnica, fase ${mart.join("-")}`);
     return where;
@@ -899,7 +919,7 @@
       </article>
       <article class="rc-card rc-mine" id="rcTmCard">
         <div class="rc-card-head"><h3>La tua attrezzatura</h3>${ui.tmEdit ? "" : `<button type="button" class="def-ghost" data-r="tm-edit">Modifica</button>`}</div>
-        ${ui.tmEdit ? tmForm(l, false) : `${gearSummary(l).map((t) => `<p>${esc(t)}</p>`).join("")}<p class="def-note">L'Unica fa leg extension, apertura e flessione della gamba al cavo, chest press, rematore, shoulder press, lat machine e il taglio dal basso. Il tapis sta dentro le sessioni: apre quella delle gambe (passo, all'indietro, di lato, corsa) e chiude quelle della parte alta in camminata.</p>`}
+        ${ui.tmEdit ? tmForm(l, false) : `${gearSummary(l).map((t) => `<p>${esc(t)}</p>`).join("")}<p class="def-note">L'Unica fa leg extension, apertura e flessione della gamba al cavo, chest press, croci, shoulder press, lat machine, rematore, curl, tricipiti, crunch e il taglio dal basso. Il tapis sta dentro le sessioni: apre ognuna con la camminata di riscaldamento e nel giorno delle gambe porta anche i passi all'indietro e di lato, la corsa e i round.</p>`}
       </article>` : ""}
       <div class="rc-lessons">${D.LESSONS.map((x) => `
         <article class="rc-card rc-lesson">
@@ -993,7 +1013,7 @@
           </article>
         </div>
       </div>
-      ${recent.length ? `<h3 class="def-section-title">Ultimi allenamenti</h3><ol class="ma-preview">${recent.map((s) => `<li><span class="ma-kind k-r-${STRETCH.includes(s.kind) || ["legs", "martial", "tapis"].includes(s.kind) ? s.kind : "upper"}">${esc(dateShort(s.t))}</span><strong>${esc(D.SESSION_INFO[s.kind].label)}</strong><em>${s.done}/${s.total} · fase ${s.phase}${s.light ? " · leggera" : ""}${s.knee === 2 ? " · dolore" : s.knee === 1 ? " · fastidio" : ""}</em></li>`).join("")}</ol>` : ""}`;
+      ${recent.length ? `<h3 class="def-section-title">Ultimi allenamenti</h3><ol class="ma-preview">${recent.map((s) => `<li><span class="ma-kind k-r-${STRETCH.includes(s.kind) || ["legs", "martial", "tapis", "core"].includes(s.kind) ? s.kind : "upper"}">${esc(dateShort(s.t))}</span><strong>${esc(D.SESSION_INFO[s.kind].label)}</strong><em>${s.done}/${s.total} · fase ${s.phase}${s.light ? " · leggera" : ""}${s.knee === 2 ? " · dolore" : s.knee === 1 ? " · fastidio" : ""}</em></li>`).join("")}</ol>` : ""}`;
   }
 
   function needSetup() {

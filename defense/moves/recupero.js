@@ -799,5 +799,159 @@
     };
     mv("rec.unChopSet", "Maniglia al cavo basso, piedi larghi, mani vicino al ginocchio", [K(chop(false), 400, 1300)], { props: UNICA_LEFT });
     mv("rec.unChop", "In diagonale sopra la spalla lontana, piedi fermi; torna in 2", [K(chop(false), 300, 200), K(chop(true).act("torso", "arml", "armr"), 800, 400), K(chop(false), 1400, 300)], { props: UNICA_LEFT });
+
+    /* ---------------- RISCALDAMENTO (movimenti continui) */
+    const hipsHands = (b) => b.hand("l", [b.p.pel[0] + 0.02, 1.0, -0.2], "open").hand("r", [b.p.pel[0] + 0.02, 1.0, 0.2], "open").elbow("l", [-0.3, -0.5, -1]).elbow("r", [-0.3, -0.5, 1]);
+    const hipCircle = (dx, dz) => {
+      const b = standAt(0).set("pel", [-0.03 + dx, 0.95, dz]).set("chest", [-0.01 - dx * 0.4, 1.45, -dz * 0.4]);
+      b.foot("l", 0, -0.16, 4, 0).foot("r", 0, 0.16, -4, 0);
+      return hipsHands(b);
+    };
+    // oscillazione della gamba destra tenendosi al telaio a sinistra: -1 dietro, 0 sotto, 1 avanti
+    const legSwing = (d) => {
+      const b = standAt(0).set("pel", [-0.03, 0.95, -0.03]);
+      b.hand("l", [0.0, 1.15, -0.6], "open").elbow("l", [0, -1, -0.3]).handW("r", 0.04, 0.95, 0.3, "open");
+      if (d > 0) b.footAt("r", [0.36, 0.32, 0.1], 0, -10).knee("r", [1, 0.4, 0]);
+      else if (d < 0) b.footAt("r", [-0.34, 0.26, 0.1], 0, 30).knee("r", [1, -0.3, 0]);
+      return b;
+    };
+    const quarterSquat = (down) => {
+      const b = standAt(0);
+      b.foot("l", 0, -0.14, 6, down ? 0 : 0).foot("r", 0, 0.14, -6, 0);
+      if (down) { b.sink(0.12); b.set("pel", [-0.1, 0.83, 0]).set("chest", [0.02, 1.32, 0]).set("head", [0.05, 1.52, 0]); b.knee("l", [1, 0, -0.2]).knee("r", [1, 0, 0.2]); }
+      return b.handRel("l", 0.3, -0.05, -0.12, "fist").handRel("r", 0.3, -0.05, 0.12, "fist");
+    };
+    mv("rec.wHip", "Cerchi d'anca larghi, mani sui fianchi", [K(hipCircle(0.06, 0), 380, 40), K(hipCircle(0, 0.06), 380, 40), K(hipCircle(-0.06, 0), 380, 40), K(hipCircle(0, -0.06), 380, 80)], { props: UNICA_LEFT });
+    mv("rec.wSwing", "La gamba va e viene come un pendolo, mano al telaio", [K(legSwing(0), 300, 50), K(legSwing(1).act("legr"), 450, 60), K(legSwing(-1).act("legr"), 600, 60), K(legSwing(0), 400, 100)], { props: UNICA_LEFT });
+    mv("rec.wSquat", "Scendi di un quarto e risali, ginocchia sopra le punte", [K(quarterSquat(false), 300, 100), K(quarterSquat(true).act("legl", "legr"), 600, 150), K(quarterSquat(false), 600, 150)], { props: UNICA_LEFT });
+
+    // braccia tese: 0 giu', 1 avanti, 2 in alto, 3 di lato
+    const armPos = (k) => {
+      const b = standAt(0).foot("l", 0, -0.16, 4, 0).foot("r", 0, 0.16, -4, 0);
+      const P = [[0.02, 0.9, 0.26], [0.52, 1.42, 0.22], [0.04, 1.98, 0.24], [-0.02, 1.48, 0.72]][k];
+      return b.hand("l", [P[0], P[1], -P[2]], "open").hand("r", [P[0], P[1], P[2]], "open").elbow("l", [0, 0, -1]).elbow("r", [0, 0, 1]);
+    };
+    const armCross = (cross) => {
+      const b = standAt(0).foot("l", 0, -0.16, 4, 0).foot("r", 0, 0.16, -4, 0);
+      if (cross) return b.hand("l", [0.42, 1.36, 0.14], "open").hand("r", [0.4, 1.4, -0.14], "open").elbow("l", [0, -1, -0.3]).elbow("r", [0, -1, 0.3]);
+      return b.hand("l", [0.02, 1.44, -0.74], "open").hand("r", [0.02, 1.44, 0.74], "open").elbow("l", [0, 0, -1]).elbow("r", [0, 0, 1]);
+    };
+    const armLoose = (up) => {
+      const b = standAt(0).foot("l", 0, -0.16, 4, 0).foot("r", 0, 0.16, -4, 0);
+      if (up) b.set("chest", [-0.01, 1.48, 0]).set("head", [0, 1.68, 0]);
+      return b.handRel("l", 0.32, -0.12, -0.14, "open").handRel("r", 0.32, -0.12, 0.14, "open").elbow("l", [0, -1, -0.5]).elbow("r", [0, -1, 0.5]);
+    };
+    mv("rec.wArmCircle", "Cerchi delle braccia tese, da piccoli a grandi", [K(armPos(0), 250, 30), K(armPos(1).act("arml", "armr"), 330, 30), K(armPos(2).act("arml", "armr"), 330, 30), K(armPos(3).act("arml", "armr"), 330, 30), K(armPos(0), 330, 60)]);
+    mv("rec.wArmOpen", "Braccia aperte a croce, poi incrociate davanti al petto", [K(armCross(false).act("arml", "armr"), 350, 60), K(armCross(true).act("arml", "armr"), 350, 60), K(armCross(false), 350, 60), K(armCross(true), 350, 100)]);
+    mv("rec.wArmLoose", "Polsi e gomiti che ruotano, spalle su e giù", [K(armLoose(false), 300, 100), K(armLoose(true).act("arml", "armr"), 400, 150), K(armLoose(false), 400, 150)]);
+
+    const twist = (yaw) => {
+      const b = standAt(0).foot("l", 0, -0.18, 6, 0).foot("r", 0, 0.18, -6, 0).set("chestYaw", yaw);
+      return b.handRel("l", 0.22, -0.12, -0.08, "fist").handRel("r", 0.22, -0.12, 0.08, "fist").elbow("l", [0, -1, -1]).elbow("r", [0, -1, 1]);
+    };
+    // inclinazione: side -1 verso sinistra (braccio destro in alto), 1 verso destra
+    const sideBend = (side, wide = true) => {
+      const b = standAt(0);
+      if (wide) b.foot("l", 0, -0.18, 6, 0).foot("r", 0, 0.18, -6, 0);
+      if (!side) return b;
+      const up = side < 0 ? "r" : "l";
+      const hip = side < 0 ? "l" : "r";
+      b.set("chest", [-0.01, 1.42, 0.16 * side]).set("head", [0, 1.6, 0.27 * side]);
+      b.hand(up, [0.0, 1.9, 0.26 * side], "open").elbow(up, [0, 0, -side]);
+      b.hand(hip, [0.0, 0.98, 0.24 * side], "open").elbow(hip, [-0.3, -0.5, side]);
+      return b;
+    };
+    const hinge = (down) => {
+      const b = standAt(0).foot("l", 0, -0.16, 4, 0).foot("r", 0, 0.16, -4, 0);
+      if (down) b.set("pel", [-0.14, 0.9, 0]).set("chest", [0.24, 1.22, 0]).set("head", [0.4, 1.3, 0]).knee("l", [1, 0, -0.1]).knee("r", [1, 0, 0.1]);
+      return hipsHands(b);
+    };
+    mv("rec.wTwist", "Rotazioni del busto con i piedi fermi", [K(twist(0), 250, 50), K(twist(40).act("torso"), 450, 100), K(twist(-40).act("torso"), 700, 100), K(twist(0), 450, 100)]);
+    mv("rec.wBend", "Inclinazioni laterali, un braccio sopra la testa", [K(sideBend(0), 250, 50), K(sideBend(-1).act("torso"), 600, 200), K(sideBend(0), 500, 50), K(sideBend(1).act("torso"), 600, 200), K(sideBend(0), 500, 100)]);
+    mv("rec.wHinge", "Busto avanti dall'anca con la schiena dritta, poi su", [K(hinge(false), 300, 100), K(hinge(true).act("torso"), 700, 200), K(hinge(false), 700, 150)]);
+    mv("rec.wBreath", "Tre respiri lunghi gonfiando la pancia", [K(armLoose(false), 300, 300), K(armLoose(true), 1200, 300), K(armLoose(false), 1200, 300)]);
+
+    /* ---------------- STRETCHING FINALE (posizioni tenute) */
+    const quadStretch = (hold) => {
+      const b = standAt(0).set("pel", [-0.03, 0.95, -0.03]);
+      b.hand("l", [0.0, 1.15, -0.6], "open").elbow("l", [0, -1, -0.3]);
+      if (hold) b.footAt("r", [-0.32, 0.62, 0.1], 0, 60).knee("r", [0, -1, 0]).hand("r", [-0.18, 0.92, 0.22], "fist").elbow("r", [-0.5, -1, 0.3]);
+      return b;
+    };
+    mv("rec.sQuadSet", "Mano al telaio, peso sulla gamba d'appoggio", [K(quadStretch(false), 400, 1300)], { props: UNICA_LEFT });
+    mv("rec.sQuad", "Tallone verso il sedere, ginocchia vicine: tieni", [K(quadStretch(false), 300, 100), K(quadStretch(true).act("legr"), 900, 2600)], { props: UNICA_LEFT });
+    // petto: avambraccio sinistro al telaio, gomito all'altezza della spalla
+    const chestStretch = (turn) => {
+      const b = standAt(0);
+      b.hand("l", [0.02, 1.72, -0.62], "open").elbow("l", [0, -0.2, -1]).handW("r", 0.04, 0.92, 0.26, "open");
+      if (turn) b.foot("l", 0.18, -0.12, 4, 0).set("chestYaw", -25).set("head", [0.02, 1.65, 0.04]);
+      return b;
+    };
+    mv("rec.sChestSet", "Avambraccio al telaio, gomito all'altezza della spalla", [K(chestStretch(false), 400, 1300)], { props: UNICA_LEFT });
+    mv("rec.sChest", "Passo avanti e busto che ruota: tieni", [K(chestStretch(false), 300, 100), K(chestStretch(true).act("arml", "torso"), 900, 2600)], { props: UNICA_LEFT });
+    // dorsali: mani al telaio davanti, sedere indietro
+    const latStretch = (k) => {
+      const b = st();
+      if (k === 0) b.set("pel", [-0.02, 0.95, 0]).set("chest", [0.2, 1.42, 0]).set("head", [0.28, 1.6, 0]).foot("l", -0.06, -0.12, 4, 0).foot("r", -0.06, 0.12, -4, 0);
+      else b.set("pel", [-0.38, 0.88, (k === 2 ? 0.1 : 0)]).set("chest", [0.04, 1.06, 0]).set("head", [0.22, 1.04, 0]).foot("l", -0.3, -0.12, 4, 0).foot("r", -0.3, 0.12, -4, 0).knee("l", [1, 0, -0.1]).knee("r", [1, 0, 0.1]);
+      return b.hand("l", [0.58, 1.0, -0.18], "open").hand("r", [0.58, 1.0, 0.18], "open").elbow("l", [0, -1, -0.3]).elbow("r", [0, -1, 0.3]);
+    };
+    mv("rec.sLatSet", "Mani al telaio all'altezza dei fianchi", [K(latStretch(0), 400, 1300)], { props: UNICA_FRONT });
+    mv("rec.sLat", "Sedere indietro, petto verso terra: tieni", [K(latStretch(0), 300, 100), K(latStretch(1).act("torso", "arml", "armr"), 900, 2600)], { props: UNICA_FRONT });
+    mv("rec.sLatSide", "Sedere a destra e a sinistra", [K(latStretch(1), 300, 300), K(latStretch(2).act("torso"), 700, 900), K(latStretch(1), 700, 500)], { props: UNICA_FRONT });
+    // braccia: tricipite (mano destra tra le scapole) e bicipite (palmo sinistro al telaio)
+    const triStretch = () => standAt(0).hand("r", [-0.14, 1.58, 0.06], "open").elbow("r", [0.2, 1, 0.3]).hand("l", [0.04, 1.8, 0.1], "open").elbow("l", [0.3, 0.2, -1]);
+    const biStretch = (turn) => {
+      const b = standAt(0).hand("l", [-0.2, 1.42, -0.62], "open").elbow("l", [0, 0, -1]).handW("r", 0.04, 0.92, 0.26, "open");
+      if (turn) b.set("chestYaw", -22).set("head", [0.02, 1.65, 0.04]);
+      return b;
+    };
+    mv("rec.sTri", "Gomito sopra la testa, l'altra mano lo spinge piano", [K(standAt(0), 300, 100), K(triStretch().act("armr"), 800, 2600)], { props: UNICA_LEFT });
+    mv("rec.sBi", "Palmo al telaio, braccio teso, busto che ruota", [K(biStretch(false), 400, 300), K(biStretch(true).act("arml"), 800, 2400)], { props: UNICA_LEFT });
+    // cobra: a pancia in giu', petto su con il bacino a terra
+    const cobra = (k) => {
+      const b = lieFront();
+      if (k === 0) return b.hand("l", [0.46, 0.05, -0.24], "open").hand("r", [0.46, 0.05, 0.24], "open").elbow("l", [-0.3, 0.6, -1]).elbow("r", [-0.3, 0.6, 1]);
+      if (k === 1) return b.set("chest", [0.45, 0.31, 0]).set("head", [0.65, 0.42, 0]).hand("l", [0.66, 0.05, -0.2], "open").hand("r", [0.66, 0.05, 0.2], "open").elbow("l", [-1, -1, -0.3]).elbow("r", [-1, -1, 0.3]);
+      return b.set("chest", [0.4, 0.43, 0]).set("head", [0.58, 0.6, 0]).hand("l", [0.44, 0.05, -0.22], "open").hand("r", [0.44, 0.05, 0.22], "open").elbow("l", [-1, 0, -0.3]).elbow("r", [-1, 0, 0.3]);
+    };
+    mv("rec.sCobraSet", "A pancia in giù, mani sotto le spalle", [K(cobra(0), 400, 1300)]);
+    mv("rec.sCobraLow", "Sugli avambracci, bacino a terra", [K(cobra(0), 300, 100), K(cobra(1).act("torso"), 800, 1200)]);
+    mv("rec.sCobra", "Petto su a braccia tese, spalle basse: tieni", [K(cobra(1), 300, 100), K(cobra(2).act("torso", "arml", "armr"), 900, 2400)]);
+    mv("rec.sCobraDown", "Scendi piano", [K(cobra(2), 300, 300), K(cobra(0), 1400, 500)]);
+    mv("rec.sSideSet", "Piedi larghi, ginocchia morbide", [K(sideBend(0), 400, 1300)]);
+    mv("rec.sSideArm", "Un braccio sopra la testa", [K(sideBend(0), 300, 100), K(sideBend(0).hand("r", [0.0, 1.98, 0.2], "open").elbow("r", [0, 0, 1]).act("armr"), 700, 800)]);
+    mv("rec.sSide", "Piegati di lato senza ruotare: tieni", [K(sideBend(0), 300, 100), K(sideBend(-1).act("torso"), 900, 2600)]);
+
+    /* ---------------- ALTRE STAZIONI DELL'UNICA */
+    const pec = (closed) => {
+      const b = seated(0.45);
+      if (closed) return b.hand("l", [0.34, 1.12, -0.08], "open").hand("r", [0.34, 1.12, 0.08], "open").elbow("l", [0, -0.6, -1]).elbow("r", [0, -0.6, 1]);
+      return b.hand("l", [-0.04, 1.12, -0.54], "open").hand("r", [-0.04, 1.12, 0.54], "open").elbow("l", [0.3, -0.6, -1]).elbow("r", [0.3, -0.6, 1]);
+    };
+    mv("rec.unPecSet", "Leve all'altezza delle spalle, scapole indietro", [K(pec(false), 400, 1300)], { props: UNICA_BACK });
+    mv("rec.unPec", "Chiudi le braccia davanti al petto, riapri in 3 secondi", [K(pec(false), 300, 200), K(pec(true).act("arml", "armr"), 800, 500), K(pec(false), 1600, 300)], { props: UNICA_BACK });
+    const armCurl = (up) => {
+      const b = seated(0.45);
+      if (up) return b.hand("l", [0.14, 1.2, -0.2], "fist").hand("r", [0.14, 1.2, 0.2], "fist").elbow("l", [0.6, -1, -0.2]).elbow("r", [0.6, -1, 0.2]);
+      return b.hand("l", [0.38, 0.86, -0.2], "fist").hand("r", [0.38, 0.86, 0.2], "fist").elbow("l", [0, -1, -0.2]).elbow("r", [0, -1, 0.2]);
+    };
+    mv("rec.unArmCurlSet", "Braccia sul cuscino, palmi in su", [K(armCurl(false), 400, 1300)], { props: UNICA_FACE });
+    mv("rec.unArmCurl", "Maniglie verso le spalle, giù in 3 secondi", [K(armCurl(false), 300, 200), K(armCurl(true).act("arml", "armr"), 800, 400), K(armCurl(false), 1600, 300)], { props: UNICA_FACE });
+    const pushdown = (down) => {
+      const b = standAt(0.1).set("chest", [0.15, 1.44, 0]).set("head", [0.17, 1.64, 0]);
+      if (down) return b.hand("l", [0.28, 0.9, -0.12], "fist").hand("r", [0.28, 0.9, 0.12], "fist").elbow("l", [-1, 0, -0.2]).elbow("r", [-1, 0, 0.2]);
+      return b.hand("l", [0.34, 1.22, -0.12], "fist").hand("r", [0.34, 1.22, 0.12], "fist").elbow("l", [-1, -1, -0.2]).elbow("r", [-1, -1, 0.2]);
+    };
+    mv("rec.unTriSet", "Barra al gancio alto, gomiti stretti ai fianchi", [K(pushdown(false), 400, 1300)], { props: UNICA_FRONT });
+    mv("rec.unTri", "Spingi fino a braccia tese, su in 3 secondi", [K(pushdown(false), 300, 200), K(pushdown(true).act("arml", "armr"), 700, 400), K(pushdown(false), 1600, 300)], { props: UNICA_FRONT });
+    const crunch = (down) => {
+      const b = seated(0.45);
+      if (down) b.set("chest", [0.08, 0.92, 0]).set("head", [0.22, 1.04, 0]);
+      const c = b.p.chest;
+      return b.hand("l", [c[0] + 0.08, c[1] + 0.22, -0.15], "fist").hand("r", [c[0] + 0.08, c[1] + 0.22, 0.15], "fist").elbow("l", [0.4, -0.4, -1]).elbow("r", [0.4, -0.4, 1]);
+    };
+    mv("rec.unCrunchSet", "Maniglie ai lati della testa, piedi a terra", [K(crunch(false), 400, 1300)], { props: UNICA_BACK });
+    mv("rec.unCrunch", "Arrotola il busto, stringi, torna in 3 secondi", [K(crunch(false), 300, 200), K(crunch(true).act("torso"), 800, 500), K(crunch(false), 1600, 300)], { props: UNICA_BACK });
   });
 })(typeof window !== "undefined" ? window : globalThis);

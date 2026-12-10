@@ -6,9 +6,12 @@
  *  - Controllo del ginocchio ogni giorno (gonfiore, dolore a riposo, rispetto a ieri, cedimenti):
  *    verde = sessione normale, giallo = versione leggera, rosso = niente gambe oggi.
  *  - Programma del giorno: controllo, routine di estensione (finche' manca estensione), una
- *    sessione (gambe o parte alta, mai gambe due giorni di fila) con il blocco di tecnica marziale
- *    della fase, la routine «Estensione e calci» (allungamenti a ginocchio dritto e slanci lenti:
- *    estensione e flessibilita' per i calci insieme), test della settimana.
+ *    sessione breve per gruppo muscolare (gambe, petto e spalle, schiena, braccia, addome) a
+ *    rotazione D.CYCLE, quasi tutti i giorni: le gambe tornano ogni tre giorni e mai due giorni di
+ *    fila; un giorno saltato si recupera il giorno dopo con due sessioni; dopo sei giorni di fila
+ *    riposo. Ogni sessione ha riscaldamento e stretching finale. Poi la routine «Estensione e
+ *    calci» (allungamenti a ginocchio dritto e slanci lenti) e il test della settimana. La tecnica
+ *    marziale e' una sessione a parte.
  *  - Attrezzatura (prefs.unica, prefs.tm): con la Technogym Unica la scheda usa le sue stazioni
  *    (D.SESSIONS), senza torna ai manubri (D.SESSIONS_BASE). Il tapis sta dentro le sessioni dove
  *    serve: velocita' e pendenza di ogni livello non superano quelle della macchina; senza tapis
@@ -85,6 +88,7 @@
     lab.prefs.sound = lab.prefs.sound !== false;
     lab.prefs.styles = Array.isArray(lab.prefs.styles) ? [...new Set(lab.prefs.styles.filter((id) => D.STYLE_NEEDS[id]))].slice(0, 9) : [];
     lab.prefs.unica = lab.prefs.unica !== false;
+    lab.rot = Number.isInteger(lab.rot) && lab.rot >= 0 && lab.rot < D.CYCLE.length ? lab.rot : 0;
     const tm = isObj(lab.prefs.tm) ? lab.prefs.tm : {};
     lab.prefs.tm = {
       on: tm.on !== false,
@@ -396,24 +400,50 @@
     return heel === 0 ? 0 : 1;
   }
   const STRETCH = ["ext", "kick"];
-  const TRAINING = ["legs", "upperA", "upperB"];
+  const GROUPS = [...new Set(D.CYCLE)]; // gambe, petto, schiena, braccia, addome
+  const TRAINING = GROUPS.concat(["upperA", "upperB", "tapis"]); // con le vecchie sessioni dello storico
+  const UPPER = ["chest", "back", "arms", "upperA", "upperB"];
+  const trainedOn = (lab, day) => sessionsOn(lab, day).some((s) => TRAINING.includes(s.kind));
+  // il giorno di t e' riposo previsto: ti sei allenato in ognuno dei sei giorni prima
+  function restDay(lab, t) {
+    for (let i = 1; i <= 6; i += 1) if (!trainedOn(lab, dayKey(addDays(t, -i)))) return false;
+    return true;
+  }
+  const GROUP_REASON = { legs: "Oggi tocca alle gambe.", chest: "Oggi petto e spalle.", back: "Oggi schiena.", arms: "Oggi braccia.", core: "Oggi addome." };
 
-  // La sessione consigliata oggi: gambe se ieri non le hai fatte e il ginocchio lo permette, altrimenti parte alta (A e B alternate).
+  // Le sessioni consigliate oggi, dalla rotazione: kind (la prima) e second (la seconda, se ieri hai saltato).
   function suggest(lab, now = Date.now()) {
     const today = dayKey(now);
     const done = sessionsOn(lab, today).filter((s) => TRAINING.includes(s.kind));
     const r = readiness(lab, now);
-    const yesterday = dayKey(addDays(now, -1));
-    const legsYesterday = sessionsOn(lab, yesterday).some((s) => s.kind === "legs");
-    const lastUpper = [...lab.sessions].reverse().find((s) => s.kind === "upperA" || s.kind === "upperB");
-    const upper = lastUpper && lastUpper.kind === "upperA" ? "upperB" : "upperA";
-    const week = lab.sessions.filter((s) => TRAINING.includes(s.kind) && now - s.t < 6 * DAY).length;
-    if (done.length) return { kind: done[0].kind, done: true, reason: "Sessione di oggi fatta." };
-    if (week >= 6) return { kind: "rest", done: false, reason: "Sei giorni di fila: oggi riposo attivo, 20–30 minuti di camminata e la routine di estensione." };
-    if (r && r.level === "rosso") return { kind: upper, done: false, reason: "Ginocchio da far riposare: oggi parte alta e tecnica da fermo." };
-    if (legsYesterday) return { kind: upper, done: false, reason: "Ieri gambe: oggi parte alta, così le gambe recuperano." };
-    return { kind: "legs", done: false, reason: "Oggi tocca alle gambe." };
+    const red = r && r.level === "rosso";
+    const y = addDays(now, -1);
+    const legsYesterday = sessionsOn(lab, dayKey(y)).some((s) => s.kind === "legs");
+    // ieri saltato (e non era il giorno di riposo): oggi due sessioni, al massimo
+    const missed = !trainedOn(lab, dayKey(y)) && trainedOn(lab, dayKey(addDays(now, -2))) && !restDay(lab, y);
+    const owed = missed ? 2 : 1;
+    if (done.length >= owed) return { kind: done[done.length - 1].kind, done: true, double: missed, reason: missed ? "Fatte tutte e due: hai recuperato il giorno saltato." : "Sessione di oggi fatta." };
+    if (!done.length && restDay(lab, now)) return { kind: "rest", done: false, reason: "Sei giorni di fila: oggi riposo attivo, 20–30 minuti di camminata e la routine di estensione." };
+    // le prossime della rotazione, senza gambe se ieri gambe, se le hai gia' fatte oggi o se il ginocchio e' rosso
+    const legsToday = done.some((s) => s.kind === "legs");
+    const order = [];
+    for (let i = 0; i < D.CYCLE.length; i += 1) {
+      const k = D.CYCLE[(lab.rot + i) % D.CYCLE.length];
+      if (k === "legs" && (red || legsYesterday || legsToday)) continue;
+      if (done.some((s) => s.kind === k) || order.includes(k)) continue;
+      order.push(k);
+    }
+    const kind = order[0];
+    const second = missed && !done.length ? order[1] : null;
+    const label = (k) => lower(D.SESSION_INFO[k].label);
+    let reason = GROUP_REASON[kind];
+    if (missed && done.length) reason = `Seconda sessione di oggi, per recuperare ieri: ${label(kind)}.`;
+    else if (second) reason = `Ieri hai saltato: oggi due sessioni brevi, prima ${label(kind)} e poi ${label(second)}.`;
+    else if (red && D.CYCLE[lab.rot] === "legs") reason = `Ginocchio da far riposare: niente gambe, oggi ${label(kind)}.`;
+    else if (legsYesterday && D.CYCLE[lab.rot] === "legs") reason = `Ieri gambe: oggi ${label(kind)}, così le gambe recuperano.`;
+    return { kind, second, double: missed, done: false, reason };
   }
+  const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
   function buildSession(lab, kind, now = Date.now()) {
     const ph = phase(lab, now);
@@ -423,9 +453,11 @@
     let ids;
     if (kind === "ext") ids = D.SESSIONS.ext.slice();
     else if (kind === "kick") ids = D.SESSIONS.kick[ph].slice();
-    else if (kind === "legs" || kind === "upperA" || kind === "upperB") {
+    else if (GROUPS.includes(kind)) {
       const plan = unicaOn(lab) ? D.SESSIONS : D.SESSIONS_BASE; // con l'Unica o con i manubri
-      ids = (kind === "legs" ? plan.legs[ph] : plan[kind]).slice();
+      const warm = D.SESSIONS.warmup[kind];
+      // riscaldamento + esercizi del gruppo + stretching finale
+      ids = (Array.isArray(warm) ? warm : warm[ph]).concat(kind === "legs" ? plan.legs[ph] : plan[kind], D.SESSIONS.cooldown[kind]);
     } else ids = [];
     // il nastro: senza tapis (o se non arriva al primo livello) la corsa si fa fuori,
     // i round diventano corsa nella sessione delle gambe, il resto si toglie
@@ -435,8 +467,7 @@
       else if (kind === "legs" && e.noTm && !ids.includes(e.noTm) && !out.includes(e.noTm)) out.push(e.noTm);
       return out;
     }, []);
-    const upper = kind === "upperA" || kind === "upperB";
-    if (!STRETCH.includes(kind)) ids = ids.concat(D.SESSIONS.martial[ph]);
+    const noImpact = GROUPS.includes(kind) && kind !== "legs"; // corsa, salti e scatti solo nella sessione delle gambe
     if (kind === "martial") ids = D.SESSIONS.martial[ph].slice();
     // ginocchio giallo o rosso: niente impatto; rosso: tecnica solo da fermo e da seduto, niente slanci
     if (light || red) ids = ids.filter((id) => !EX.get(id).impact);
@@ -449,12 +480,29 @@
       const e = EX.get(id);
       let lv = levelOf(lab, id, ph, now);
       if (red && e.area === "ext") lv = Math.min(lv, id === "arco-corto" ? 0 : 1); // senza pesi
-      // giallo, rosso o parte alta: i livelli con impatto tornano a quello in camminata
-      // (la corsa e gli scatti si fanno nella sessione delle gambe, a giorni alterni)
-      if (light || red || upper) while (lv > 0 && e.levels[lv].impact) lv -= 1;
+      // giallo, rosso o fuori dalla sessione delle gambe: i livelli con impatto tornano alla camminata
+      if (light || red || noImpact) while (lv > 0 && e.levels[lv].impact) lv -= 1;
       return { id, lv, dose: doseOf(e, lv, light) };
-    }).filter((x) => !((light || red || upper) && EX.get(x.id).levels[x.lv].impact));
+    }).filter((x) => !((light || red || noImpact) && EX.get(x.id).levels[x.lv].impact));
     return { kind, phase: ph, light: !!light, red: !!red, items };
+  }
+
+  // Durata stimata: per ogni esercizio serie × (ripetizioni da circa 3,5 s, o il tempo) per lato,
+  // i recuperi fra le serie e 30 s per prepararsi; arrotondata a 5 minuti.
+  function doseSeconds(d) {
+    const sides = d.perSide ? 2 : 1;
+    let per = d.work;
+    if (per == null) {
+      const m = String(d.reps == null ? "10" : d.reps).match(/\d+/);
+      per = (m ? Number(m[0]) : 10) * (/per lato/.test(String(d.reps)) ? 2 : 1) * 3.5;
+    }
+    const sets = Math.max(1, d.sets || 1);
+    return sets * per * sides + (sets - 1) * (d.rest || 0) + 30;
+  }
+  function sessionMinutes(lab, kind, now = Date.now()) {
+    const s = buildSession(lab, kind, now);
+    if (!s.items.length) return 0;
+    return Math.max(5, Math.round(s.items.reduce((a, x) => a + doseSeconds(x.dose), 0) / 300) * 5);
   }
 
   // esercizi in piedi su una gamba che il giorno «rosso» si saltano
@@ -503,6 +551,13 @@
     const entry = { t: now, kind: c.kind, phase: c.phase, results: { ...c.results }, knee, light: !!c.light, minutes: clamp(Math.round((now - c.startedAt) / 60000), 1, 180), done, total: c.items.length };
     lab.sessions.push(entry);
     if (lab.sessions.length > MAX_SESSIONS) lab.sessions.splice(0, lab.sessions.length - MAX_SESSIONS);
+    // la rotazione va avanti fino al gruppo appena fatto (anche se scelto fuori ordine)
+    if (GROUPS.includes(c.kind)) {
+      for (let i = 0; i < D.CYCLE.length; i += 1) {
+        const j = (lab.rot + i) % D.CYCLE.length;
+        if (D.CYCLE[j] === c.kind) { lab.rot = (j + 1) % D.CYCLE.length; break; }
+      }
+    }
     if (STRETCH.includes(c.kind) && done > 0) { lab.ext.push(now); if (lab.ext.length > MAX_EXT) lab.ext.splice(0, lab.ext.length - MAX_EXT); }
     lab.current = null;
     return { entry, ups, downs };
@@ -519,8 +574,18 @@
     const heel = latestValue(lab, "heel");
     if (extNeed(lab)) steps.push({ id: "ext1", title: "Routine di estensione", minutes: D.SESSION_INFO.ext.minutes, done: today.some((x) => x.kind === "ext"), kind: "ext" });
     const s = suggest(lab, now);
+    const doneT = today.filter((x) => TRAINING.includes(x.kind));
+    const info = (k) => D.SESSION_INFO[k] || { label: k, minutes: 30 };
+    const mins = (k) => (GROUPS.includes(k) && sessionMinutes(lab, k, now)) || info(k).minutes;
     if (s.kind === "rest") steps.push({ id: "session", title: "Riposo attivo: camminata di 20–30 minuti", minutes: 25, done: true, kind: "rest" });
-    else steps.push({ id: "session", title: s.done ? `${D.SESSION_INFO[s.kind].label}: fatta` : D.SESSION_INFO[s.kind].label, minutes: D.SESSION_INFO[s.kind].minutes, done: s.done, kind: s.kind });
+    else {
+      // le sessioni fatte oggi, poi quelle che mancano (due se ieri hai saltato)
+      doneT.forEach((x, i) => steps.push({ id: i ? "session2" : "session", title: `${info(x.kind).label}: fatta`, minutes: info(x.kind).minutes, done: true, kind: x.kind }));
+      if (!s.done) {
+        steps.push({ id: doneT.length ? "session2" : "session", title: doneT.length ? `${info(s.kind).label} (recuperi ieri)` : info(s.kind).label, minutes: mins(s.kind), done: false, kind: s.kind });
+        if (s.second) steps.push({ id: "session2", title: `${info(s.second).label} (recuperi ieri)`, minutes: mins(s.second), done: false, kind: s.second });
+      }
+    }
     steps.push({ id: "kick", title: heel === 0 ? "Flessibilità per i calci (a muscoli caldi)" : "Estensione e calci (a muscoli caldi)", minutes: D.SESSION_INFO.kick.minutes, done: today.some((x) => x.kind === "kick"), kind: "kick" });
     if (lab.tests.length && testDue(lab, now)) steps.push({ id: "test", title: "Test della settimana", minutes: 12, done: false });
     return steps;
@@ -578,7 +643,7 @@
     const push = latestValue(lab, "push");
     const upProg = avg([levelProgress(lab, "upper", now), levelProgress(lab, "core", now)]);
     const upLevels = 28 + upProg * 62;
-    const upper = push == null ? (lab.sessions.some((s) => s.kind === "upperA" || s.kind === "upperB") ? upLevels : null) : lerp(push, [[0, 20], [5, 35], [10, 45], [20, 60], [30, 72], [40, 82], [55, 92]]) * 0.6 + upLevels * 0.4;
+    const upper = push == null ? (lab.sessions.some((s) => UPPER.includes(s.kind)) ? upLevels : null) : lerp(push, [[0, 20], [5, 35], [10, 45], [20, 60], [30, 72], [40, 82], [55, 92]]) * 0.6 + upLevels * 0.4;
     const bal = latestLsi(lab, "balance");
     const step = latestValue(lab, "stepdown");
     const slr = latestValue(lab, "slr");
@@ -718,7 +783,7 @@
     checkIn, todayCheck, readiness, readinessOf,
     lsi, latest, latestValue, latestLsi, recordTest, testDue, lastTestTime, criteriaFor, phaseInfo, phase,
     maxLevel, levelOf, setLevel, doseOf, doseText,
-    suggest, buildSession, startSession, rate, cancelSession, finishSession, extToday, extNeed,
+    suggest, buildSession, sessionMinutes, startSession, rate, cancelSession, finishSession, extToday, extNeed,
     plan, streak, alerts, profile, trend, kneeRisk, dayKey,
     styleFocus, topGoals, sessionGoals, forStyles, maProfile
   };
