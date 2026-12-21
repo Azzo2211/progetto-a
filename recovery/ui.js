@@ -155,7 +155,7 @@
   /* ------------------------------------------------------------ l'omino */
   const demoCache = new Map();
   // vista di partenza dell'omino: i movimenti di lato si capiscono meglio da davanti
-  const DEMO_VIEW = { "slancio-laterale": "front", "tm-cammino": "side", "tm-salita": "side", "tm-indietro": "side", "tm-laterale": "side", "tm-round": "side", "corsa": "side", "un-legext": "side", "un-abduzione": "front", "un-curl-gamba": "side", "un-chest": "side", "un-row": "side", "un-curl-braccia": "side", "un-tricipiti": "side", "risc-braccia": "front", "st-petto": "front", "st-braccia": "front", "st-fianchi": "front", "un-calcio-dietro": "side", "un-adduzione": "front", "un-polpacci": "side", "un-tirata": "side", "un-alzate-dietro": "front", "un-pulley": "side", "un-curl-piedi": "side", "un-kickback": "side", "un-pullover": "side" };
+  const DEMO_VIEW = { "slancio-laterale": "front", "tm-cammino": "side", "tm-salita": "side", "tm-indietro": "side", "tm-laterale": "side", "tm-round": "side", "corsa": "side", "un-legext": "side", "un-abduzione": "front", "un-curl-gamba": "side", "un-chest": "side", "un-row": "side", "un-curl-braccia": "side", "un-tricipiti": "side", "risc-braccia": "front", "st-petto": "front", "st-braccia": "front", "st-fianchi": "front", "un-calcio-dietro": "side", "un-adduzione": "front", "un-alzate-dietro": "front", "un-curl-piedi": "side", "un-kickback": "side", "un-pullover": "side" };
   function demoOf(e) {
     if (demoCache.has(e.id)) return demoCache.get(e.id);
     let out = null;
@@ -922,7 +922,7 @@
       </article>
       <article class="rc-card rc-mine" id="rcTmCard">
         <div class="rc-card-head"><h3>La tua attrezzatura</h3>${ui.tmEdit ? "" : `<button type="button" class="def-ghost" data-r="tm-edit">Modifica</button>`}</div>
-        ${ui.tmEdit ? tmForm(l, false) : `${gearSummary(l).map((t) => `<p>${esc(t)}</p>`).join("")}<p class="def-note">La scheda usa l'Unica il più possibile: leg extension, slancio, apertura, chiusura e flessione della gamba al cavo, polpacci, chest press, croci, shoulder press, tirata, lat machine, rematore, pulley, alzate a 90°, curl, tricipiti, crunch, pullover e il taglio dal basso. Il tapis sta dentro le sessioni: apre ognuna con la camminata di riscaldamento e nel giorno delle gambe porta anche i passi all'indietro e di lato, la corsa e i round.</p>`}
+        ${ui.tmEdit ? tmForm(l, false) : `${gearSummary(l).map((t) => `<p>${esc(t)}</p>`).join("")}<p class="def-note">La scheda usa l'Unica dove la stazione è quella giusta: leg extension, flessione, slancio, apertura e chiusura della gamba al cavo, chest press, croci, shoulder press, lat machine, rematore, pullover, alzate a 90°, curl e tricipiti. L'addome e gli esercizi in appoggio restano a corpo libero. Il tapis sta dentro le sessioni: apre ognuna con la camminata di riscaldamento e nel giorno delle gambe porta anche i passi all'indietro e di lato, la corsa e i round.</p>`}
       </article>` : ""}
       <div class="rc-lessons">${D.LESSONS.map((x) => `
         <article class="rc-card rc-lesson">

@@ -296,12 +296,15 @@ test("Sessioni: giallo = una serie in meno e niente impatto; rosso = niente gamb
 test("Attrezzatura: Technogym Unica e tapis dentro la scheda, senza l'una o l'altro la scheda si adatta", () => {
   const unica = D.EXERCISES.filter((e) => e.gear === "unica");
   const belt = D.EXERCISES.filter((e) => e.belt);
-  assert.ok(unica.length >= 21, "esercizi dell'Unica");
-  // l'Unica il più possibile: petto, schiena e braccia tutti alla macchina, l'addome quasi tutto,
-  // e almeno due stazioni in ogni sessione delle gambe
-  ["chest", "back", "arms"].forEach((k) => D.SESSIONS[k].forEach((id) => assert.strictEqual(E.EX.get(id).gear, "unica", `${k}: ${id}`)));
-  assert.ok(D.SESSIONS.core.filter((id) => E.EX.get(id).gear === "unica").length >= 3);
+  assert.ok(unica.length >= 16, "esercizi dell'Unica");
+  // l'Unica dove la stazione è quella giusta, senza forzare: schiena e braccia tutte alla macchina,
+  // petto quasi tutto (più i piegamenti), addome a corpo libero, almeno due stazioni nelle gambe
+  ["back", "arms"].forEach((k) => D.SESSIONS[k].forEach((id) => assert.strictEqual(E.EX.get(id).gear, "unica", `${k}: ${id}`)));
+  assert.ok(D.SESSIONS.chest.filter((id) => E.EX.get(id).gear === "unica").length >= 3);
+  assert.ok(D.SESSIONS.core.every((id) => !E.EX.get(id).gear), "l'addome non si fa all'Unica");
   Object.values(D.SESSIONS.legs).forEach((l) => assert.ok(l.filter((id) => E.EX.get(id).gear === "unica").length >= 2, l.join()));
+  // gli esercizi dei test della settimana restano nella scheda: ponte in fase 1, polpacci su una gamba in fase 2
+  assert.ok(D.SESSIONS.legs[1].includes("ponte") && D.SESSIONS.legs[2].includes("polpacci"));
   assert.ok(!D.AREAS.some((a) => a.id === "tapis"), "niente sezione a parte per il tapis");
   const groups = (P) => [...Object.values(P.legs), P.chest, P.back, P.arms, P.core];
   const warm = [...Object.values(D.SESSIONS.warmup.legs), D.SESSIONS.warmup.chest, D.SESSIONS.warmup.core];
@@ -329,7 +332,7 @@ test("Attrezzatura: Technogym Unica e tapis dentro la scheda, senza l'una o l'al
   const ids = (l, k, t = T0) => E.buildSession(l, k, t).items.map((x) => x.id);
   const legs1 = ids(lab, "legs");
   assert.ok(legs1.includes("un-legext") && legs1[0] === "tm-cammino");
-  assert.ok(ids(lab, "back").includes("un-lat") && ids(lab, "arms").includes("un-curl-braccia") && ids(lab, "core").includes("un-crunch"));
+  assert.ok(ids(lab, "back").includes("un-lat") && ids(lab, "arms").includes("un-curl-braccia") && ids(lab, "core").includes("plank"));
   // senza Unica: la scheda con i manubri, il tapis resta nel riscaldamento
   E.setUnica(lab, false);
   assert.ok(!E.unicaOn(lab));
